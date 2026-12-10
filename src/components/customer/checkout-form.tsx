@@ -478,6 +478,7 @@ export function CheckoutForm({
                 pickupAddress,
                 dropoffAddress,
                 shopLocation: selectedShop?.location,
+                shopId: selectedShop?.id,
                 pickupLat,
                 pickupLng,
                 dropoffLat,
@@ -595,6 +596,7 @@ export function CheckoutForm({
     pickupLng,
     quoteRetryToken,
     quoteSignature,
+    selectedShop?.id,
     selectedShop?.location,
   ]);
 
@@ -703,9 +705,9 @@ export function CheckoutForm({
 
   if (!selectedShop || bucketEstimates.length === 0 || !selectedService) {
     return (
-      <section className="rounded-[1.4rem] border border-[#c8dbea] bg-white/92 p-4 text-center shadow-[0_10px_24px_rgba(92,128,160,0.15)]">
-        <p className="text-sm font-semibold text-[#4d6e8b]">Select a service from the booking page before proceeding to checkout.</p>
-        <Link href={bookingHref} className="mt-3 inline-flex rounded-full bg-[#2196f3] px-4 py-2 text-sm font-bold text-white">
+      <section className="rounded-[1.4rem] border border-ink-300 bg-white/92 p-4 text-center shadow-[0_10px_24px_rgba(92,128,160,0.15)]">
+        <p className="text-sm font-semibold text-ink-500">Select a service from the booking page before proceeding to checkout.</p>
+        <Link href={bookingHref} className="mt-3 inline-flex rounded-full bg-primary-500 px-4 py-2 text-sm font-bold text-white">
           Back to booking
         </Link>
       </section>
@@ -718,15 +720,15 @@ export function CheckoutForm({
         <div className="relative flex items-center justify-center">
           <Link
             href={bookingHref}
-            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#0081c9] transition hover:bg-white/40"
+            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-primary-600 transition hover:bg-white/40"
             aria-label="Go back to booking"
           >
             <FlaticonIcon name="angle-small-left" className="text-2xl" />
           </Link>
 
           <div className="min-w-0 px-12 text-center">
-            <h1 className="text-[1.25rem] font-black leading-[0.92] text-[#233f6e]">Checkout</h1>
-            <p className="mt-1 truncate text-[1rem] font-bold text-[#1f93d8]">{selectedShop.shop_name}</p>
+            <h1 className="text-[1.25rem] font-black leading-[0.92] text-primary-800">Checkout</h1>
+            <p className="mt-1 truncate text-[1rem] font-bold text-primary-400">{selectedShop.shop_name}</p>
           </div>
         </div>
 
@@ -745,22 +747,22 @@ export function CheckoutForm({
         routePath={shopToPickupPath}
       />
 
-      <section className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Service summary</p>
+      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Service summary</p>
         <div className="mt-2 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h2 className="truncate text-[1rem] font-black text-[#2f5878]">{selectedService.name}</h2>
-            <p className="truncate text-[0.8rem] font-semibold text-[#6d90aa]">{selectedShop.shop_name}</p>
+            <h2 className="truncate text-[1rem] font-black text-ink-600">{selectedService.name}</h2>
+            <p className="truncate text-[0.8rem] font-semibold text-ink-500">{selectedShop.shop_name}</p>
           </div>
-          <span className="shrink-0 rounded-full bg-[#eaf5ff] px-3 py-1 text-[0.72rem] font-black text-[#1f8fd6]">
+          <span className="shrink-0 rounded-full bg-primary-50 px-3 py-1 text-[0.72rem] font-black text-primary-400">
             {totalLoads > 0 ? `${totalLoads} load${totalLoads > 1 ? "s" : ""}` : "1 load"}
           </span>
         </div>
-        {totalWeight > 0 ? <p className="mt-2 text-[0.76rem] font-semibold text-[#6d90aa]">Estimated {totalWeight.toFixed(1)} kg</p> : null}
+        {totalWeight > 0 ? <p className="mt-2 text-[0.76rem] font-semibold text-ink-500">Estimated {totalWeight.toFixed(1)} kg</p> : null}
       </section>
 
-      <section className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Schedule</p>
+      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Schedule</p>
 
         <div className="mt-3 space-y-3">
           <button
@@ -769,8 +771,8 @@ export function CheckoutForm({
             className={cn(
               "flex w-full items-center justify-between rounded-[0.95rem] px-4 py-2.5 text-left transition",
               scheduleMode === "pickup"
-                ? "bg-[#2f8ecf] text-white shadow-[0_8px_20px_rgba(33,126,191,0.26)]"
-                : "border border-[#cfe3f2] bg-[#f7fbff] text-[#2f5878] hover:border-[#9fcae8]",
+                ? "bg-primary-400 text-white shadow-[0_8px_20px_rgba(33,126,191,0.26)]"
+                : "border border-primary-100 bg-ink-50 text-ink-600 hover:border-primary-200",
             )}
           >
             <span className="text-[1.05rem] font-black">Pickup: {formatScheduleDateTime(pickupDate)}</span>
@@ -782,7 +784,7 @@ export function CheckoutForm({
 
           {scheduleMode === "pickup" ? (
             <>
-              <div className="rounded-[1.2rem] border border-[#cfe3f2] bg-[#f8fcff] p-3">
+              <div className="rounded-[1.2rem] border border-primary-100 bg-ink-50 p-3">
                 <ScheduleCalendarPanel
                   key={`${scheduleMode}-${scheduleDateValue}`}
                   value={scheduleDateValue}
@@ -791,9 +793,9 @@ export function CheckoutForm({
                 />
               </div>
 
-              <div className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-3">
-                <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-[#5d8cb0]">Time</p>
-                <p className="mt-1 text-[0.8rem] font-semibold text-[#6d90aa]">Choose a time slot for the selected date.</p>
+              <div className="rounded-[1.2rem] border border-primary-100 bg-white p-3">
+                <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-ink-500">Time</p>
+                <p className="mt-1 text-[0.8rem] font-semibold text-ink-500">Choose a time slot for the selected date.</p>
                 <ScheduleTimePanel
                   dateValue={scheduleDateValue}
                   value={scheduleTimeValue}
@@ -805,7 +807,7 @@ export function CheckoutForm({
               <button
                 type="button"
                 onClick={() => setScheduleMode("delivery")}
-                className="w-full rounded-[0.95rem] border border-[#b9d7ec] bg-[#edf7ff] px-4 py-2 text-[0.82rem] font-black text-[#2f8ecf]"
+                className="w-full rounded-[0.95rem] border border-primary-200 bg-primary-50 px-4 py-2 text-[0.82rem] font-black text-primary-400"
               >
                 Done with pickup, continue to delivery
               </button>
@@ -818,8 +820,8 @@ export function CheckoutForm({
             className={cn(
               "flex w-full items-center justify-between rounded-[0.95rem] px-4 py-2.5 text-left transition",
               scheduleMode === "delivery"
-                ? "bg-[#2f8ecf] text-white shadow-[0_8px_20px_rgba(33,126,191,0.26)]"
-                : "border border-[#cfe3f2] bg-[#f7fbff] text-[#2f5878] hover:border-[#9fcae8]",
+                ? "bg-primary-400 text-white shadow-[0_8px_20px_rgba(33,126,191,0.26)]"
+                : "border border-primary-100 bg-ink-50 text-ink-600 hover:border-primary-200",
             )}
           >
             <span className="text-[1.05rem] font-black">Delivery: {formatScheduleDateTime(deliveryDate)}</span>
@@ -831,7 +833,7 @@ export function CheckoutForm({
 
           {scheduleMode === "delivery" ? (
             <>
-              <div className="rounded-[1.2rem] border border-[#cfe3f2] bg-[#f8fcff] p-3">
+              <div className="rounded-[1.2rem] border border-primary-100 bg-ink-50 p-3">
                 <ScheduleCalendarPanel
                   key={`${scheduleMode}-${scheduleDateValue}`}
                   value={scheduleDateValue}
@@ -840,9 +842,9 @@ export function CheckoutForm({
                 />
               </div>
 
-              <div className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-3">
-                <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-[#5d8cb0]">Time</p>
-                <p className="mt-1 text-[0.8rem] font-semibold text-[#6d90aa]">Choose a time slot for the selected date.</p>
+              <div className="rounded-[1.2rem] border border-primary-100 bg-white p-3">
+                <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-ink-500">Time</p>
+                <p className="mt-1 text-[0.8rem] font-semibold text-ink-500">Choose a time slot for the selected date.</p>
                 <ScheduleTimePanel
                   dateValue={scheduleDateValue}
                   value={scheduleTimeValue}
@@ -855,15 +857,15 @@ export function CheckoutForm({
         </div>
       </section>
 
-      <section className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Location</p>
+            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Location</p>
           </div>
           <button
             type="button"
             onClick={() => setAddressMenuOpen((current) => !current)}
-            className="rounded-full bg-[#edf7ff] px-3 py-1 text-[0.74rem] font-black text-[#2f8ecf]"
+            className="rounded-full bg-primary-50 px-3 py-1 text-[0.74rem] font-black text-primary-400"
           >
             {addressMenuOpen ? "Done" : "Change"}
           </button>
@@ -874,8 +876,8 @@ export function CheckoutForm({
             className={cn(
               "rounded-full px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em]",
               useSameDropoff
-                ? "bg-[#eaf5ff] text-[#2f8ecf]"
-                : "bg-[#eef7ef] text-[#2e8a49]",
+                ? "bg-primary-50 text-primary-400"
+                : "bg-success-50 text-success-700",
             )}
           >
             {useSameDropoff ? "Same pickup and delivery" : "Different pickup and delivery"}
@@ -895,8 +897,8 @@ export function CheckoutForm({
             className={cn(
               "rounded-full border px-3 py-1.5 text-[0.72rem] font-black uppercase tracking-[0.08em] transition",
               useSameDropoff
-                ? "border-[#2f8ecf] bg-[#2f8ecf] text-white"
-                : "border-[#cbe1f1] bg-white text-[#5d8cb0] hover:border-[#9fcae8]",
+                ? "border-primary-400 bg-primary-400 text-white"
+                : "border-primary-100 bg-white text-ink-500 hover:border-primary-200",
             )}
           >
             Same address
@@ -915,8 +917,8 @@ export function CheckoutForm({
             className={cn(
               "rounded-full border px-3 py-1.5 text-[0.72rem] font-black uppercase tracking-[0.08em] transition",
               !useSameDropoff
-                ? "border-[#2e8a49] bg-[#2e8a49] text-white"
-                : "border-[#cbe1f1] bg-white text-[#5d8cb0] hover:border-[#9fcae8]",
+                ? "border-success-700 bg-success-700 text-white"
+                : "border-primary-100 bg-white text-ink-500 hover:border-primary-200",
             )}
           >
             Different delivery
@@ -924,14 +926,14 @@ export function CheckoutForm({
         </div>
 
         <div className="space-y-2">
-          <div className="rounded-[0.9rem] border border-[#d8e8f4] bg-[#f9fcff] px-3 py-2.5">
-            <p className="text-[0.68rem] font-black uppercase tracking-[0.1em] text-[#6d90aa]">Pickup address</p>
-            <p className="mt-1 text-sm font-semibold text-[#2f5878]">{pickupAddress || "No pickup address selected yet"}</p>
+          <div className="rounded-[0.9rem] border border-ink-200 bg-ink-50 px-3 py-2.5">
+            <p className="text-[0.68rem] font-black uppercase tracking-[0.1em] text-ink-500">Pickup address</p>
+            <p className="mt-1 text-sm font-semibold text-ink-600">{pickupAddress || "No pickup address selected yet"}</p>
           </div>
 
-          <div className="rounded-[0.9rem] border border-[#d8e8f4] bg-[#f9fcff] px-3 py-2.5">
-            <p className="text-[0.68rem] font-black uppercase tracking-[0.1em] text-[#6d90aa]">Delivery address</p>
-            <p className="mt-1 text-sm font-semibold text-[#2f5878]">
+          <div className="rounded-[0.9rem] border border-ink-200 bg-ink-50 px-3 py-2.5">
+            <p className="text-[0.68rem] font-black uppercase tracking-[0.1em] text-ink-500">Delivery address</p>
+            <p className="mt-1 text-sm font-semibold text-ink-600">
               {dropoffAddress || "No delivery address selected yet"}
               {dropoffAddress && pickupAddress && dropoffAddress === pickupAddress ? " (same as pickup)" : ""}
             </p>
@@ -939,7 +941,7 @@ export function CheckoutForm({
         </div>
 
         {addressMenuOpen ? (
-          <div className="mt-3 space-y-2 rounded-[0.85rem] border border-[#d7e8f4] bg-[#f7fbff] p-2.5">
+          <div className="mt-3 space-y-2 rounded-[0.85rem] border border-ink-200 bg-ink-50 p-2.5">
             {selectableAddresses.length > 0 ? (
               selectableAddresses.map((address) => (
                 <button
@@ -958,13 +960,13 @@ export function CheckoutForm({
                     }
                     setAddressMenuOpen(false);
                   }}
-                  className="w-full rounded-[0.7rem] border border-[#d2e6f5] bg-white px-3 py-2 text-left text-[0.78rem] font-semibold text-[#2f5878] transition hover:border-[#9fcae8]"
+                  className="w-full rounded-[0.7rem] border border-primary-100 bg-white px-3 py-2 text-left text-[0.78rem] font-semibold text-ink-600 transition hover:border-primary-200"
                 >
                   {address}
                 </button>
               ))
             ) : (
-              <p className="rounded-[0.7rem] bg-white px-3 py-2 text-[0.78rem] font-semibold text-[#6d90aa]">
+              <p className="rounded-[0.7rem] bg-white px-3 py-2 text-[0.78rem] font-semibold text-ink-500">
                 No saved addresses yet. Add one in the Location page.
               </p>
             )}
@@ -972,7 +974,7 @@ export function CheckoutForm({
             <button
               type="button"
               onClick={() => setShowManualAddressFields((current) => !current)}
-              className="w-full rounded-[0.7rem] border border-[#9fcae8] bg-[#edf7ff] px-3 py-2 text-[0.76rem] font-black text-[#1f8fd6]"
+              className="w-full rounded-[0.7rem] border border-primary-200 bg-primary-50 px-3 py-2 text-[0.76rem] font-black text-primary-400"
             >
               {showManualAddressFields ? "Hide manual address fields" : "Use different pickup/drop-off address"}
             </button>
@@ -1026,7 +1028,7 @@ export function CheckoutForm({
                 )}
               </>
             ) : (
-              <p className="text-xs font-semibold text-[#6d90aa]">Drop-off will use your pickup address for this booking.</p>
+              <p className="text-xs font-semibold text-ink-500">Drop-off will use your pickup address for this booking.</p>
             )}
           </div>
         ) : null}
@@ -1038,32 +1040,32 @@ export function CheckoutForm({
             onChange={(event) => setContactPhone(sanitizePhoneInput(event.target.value))}
             placeholder="09XXXXXXXXX"
             inputMode="tel"
-            className="mt-2 h-11 rounded-[0.9rem] border-[#d8e5ef] bg-[#f8fcff]"
+            className="mt-2 h-11 rounded-[0.9rem] border-ink-200 bg-ink-50"
           />
           {contactPhone && !normalizedContactPhone ? (
             <span className="mt-1 block text-[0.74rem] text-[#d34f4f]">Enter a valid PH mobile number.</span>
           ) : null}
         </label>
 
-        <div className="mt-3 rounded-[1rem] border border-[#d8e8f4] bg-[linear-gradient(180deg,#f8fcff_0%,#eef7ff_100%)] p-3.5">
-          <p className="text-sm font-black text-[#2f5878]">Delivery Fee</p>
-          <p className="mt-1 text-xs text-[#6d90aa]">Based on distance and estimated travel time.</p>
+        <div className="mt-3 rounded-[1rem] border border-ink-200 bg-[linear-gradient(180deg,#f8fcff_0%,#eef7ff_100%)] p-3.5">
+          <p className="text-sm font-black text-ink-600">Delivery Fee</p>
+          <p className="mt-1 text-xs text-ink-500">Based on distance and estimated travel time.</p>
           <div className="mt-3 grid gap-2 text-[0.84rem] sm:grid-cols-3">
-            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-[#2f5878]">
+            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-ink-600">
               Distance: {distanceKm !== null ? `${distanceKm.toFixed(1)} km` : "Pending"}
             </span>
-            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-[#2f5878]">
+            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-ink-600">
               Est. travel: {etaMin !== null && etaMax !== null ? `${etaMin}-${etaMax} min` : "Pending"}
             </span>
-            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-[#2f5878]">Fee: {formatCurrency(deliveryFee)}</span>
+            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-ink-600">Fee: {formatCurrency(deliveryFee)}</span>
           </div>
-          {isQuoteLoading ? <p className="mt-2 text-xs text-[#7c9fb9]">Updating delivery fee estimate...</p> : null}
+          {isQuoteLoading ? <p className="mt-2 text-xs text-ink-400">Updating delivery fee estimate...</p> : null}
           {hasQuoteError ? <p className="mt-2 text-xs text-red-500">{quoteErrorMessage ?? "Unable to calculate delivery fee. Please refine your addresses."}</p> : null}
           {hasQuoteError ? (
             <button
               type="button"
               onClick={() => setQuoteRetryToken((current) => current + 1)}
-              className="mt-2 rounded-full border border-[#9fcae8] bg-white px-3 py-1 text-[0.74rem] font-black text-[#1f8fd6]"
+              className="mt-2 rounded-full border border-primary-200 bg-white px-3 py-1 text-[0.74rem] font-black text-primary-400"
             >
               Retry estimate
             </button>
@@ -1074,10 +1076,10 @@ export function CheckoutForm({
         </div>
       </section>
 
-      <section className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
         <div className="mb-2 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Instructions</p>
+            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Instructions</p>
           </div>
         </div>
 
@@ -1095,42 +1097,42 @@ export function CheckoutForm({
                 setRiderNotes(value);
               }}
               placeholder="Gate code, landmark, parking, call preference"
-              className="mt-2 w-full resize-none overflow-hidden rounded-[1rem] border border-[#cae4f8] bg-[#f9fdff] px-3 py-2 text-sm font-medium text-[#0d4b78] outline-none"
+              className="mt-2 w-full resize-none overflow-hidden rounded-[1rem] border border-primary-100 bg-ink-50 px-3 py-2 text-sm font-medium text-primary-800 outline-none"
             />
           </div>
         </div>
       </section>
 
-      <section className="rounded-[1.2rem] border border-[#c7d9e8] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+      <section className="rounded-[1.2rem] border border-ink-300 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[0.98rem] font-black text-[#2f5878]">Price breakdown</h2>
-          <span className="text-[0.78rem] font-bold text-[#7a98ae]">#{selectedShop.id.slice(0, 6).toUpperCase()}</span>
+          <h2 className="text-[0.98rem] font-black text-ink-600">Price breakdown</h2>
+          <span className="text-[0.78rem] font-bold text-ink-400">#{selectedShop.id.slice(0, 6).toUpperCase()}</span>
         </div>
-        <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#edf7ff] px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-[#1f8fd6]">
+        <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-primary-400">
           <FlaticonIcon name="badge-check" className="text-[0.72rem]" />
           Price lock at confirmation
         </p>
-        <p className="mt-1 text-[0.78rem] font-semibold text-[#6d90aa]">
+        <p className="mt-1 text-[0.78rem] font-semibold text-ink-500">
           {bucketEstimates.length > 0
             ? `${totalLoads} x ${bucketEstimates[0]?.service.name}${bucketEstimates.length > 1 ? ` +${bucketEstimates.length - 1} more` : ""}`
             : "No selected services"}
         </p>
 
-        <div className="mt-3 space-y-1.5 border-t border-[#dbe7f1] pt-2.5 text-[0.84rem]">
+        <div className="mt-3 space-y-1.5 border-t border-ink-200 pt-2.5 text-[0.84rem]">
           <SummaryRow label="Subtotal" value={formatCurrency(subtotal)} />
           {optionsTotal > 0 ? <SummaryRow label="Service Fee" value={formatCurrency(optionsTotal)} /> : null}
           <SummaryRow label="Delivery Fee" value={formatCurrency(deliveryFee)} />
           <SummaryRow label="Tip" value={formatCurrency(tipAmount)} />
           {promoDiscount > 0 ? <SummaryRow label="Discount" value={`-${formatCurrency(promoDiscount)}`} /> : null}
-          <div className="h-px bg-[#dbe7f1]" />
+          <div className="h-px bg-ink-200" />
           <SummaryRow label="Total" value={formatCurrency(total)} strong />
         </div>
       </section>
 
-      <section className="rounded-[1.2rem] border border-[#d5e3ee] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+      <section className="rounded-[1.2rem] border border-ink-200 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
         <div className="mb-3">
-          <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Voucher</p>
-          <h2 className="mt-1 text-lg font-black text-[#2c4f74]">Apply voucher</h2>
+          <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Voucher</p>
+          <h2 className="mt-1 text-lg font-black text-primary-900">Apply voucher</h2>
         </div>
 
         <div className="flex items-center gap-2">
@@ -1147,7 +1149,7 @@ export function CheckoutForm({
               }
             }}
             placeholder="WELCOME100"
-            className="h-11 rounded-[0.9rem] border-[#cae4f8] bg-[#f9fdff]"
+            className="h-11 rounded-[0.9rem] border-primary-100 bg-ink-50"
           />
           <Button
             type="button"
@@ -1155,7 +1157,7 @@ export function CheckoutForm({
               void handleApplyVoucher();
             }}
             disabled={isApplyingVoucher || promoCode.trim().length === 0}
-            className="h-11 rounded-[0.9rem] bg-[#1f8fd6] px-4 text-sm font-bold text-white hover:bg-[#1785c9]"
+            className="h-11 rounded-[0.9rem] bg-primary-400 px-4 text-sm font-bold text-white hover:bg-primary-400"
           >
             {isApplyingVoucher ? "Applying..." : "Apply"}
           </Button>
@@ -1165,8 +1167,8 @@ export function CheckoutForm({
           <p
             className={cn(
               "mt-2 text-xs font-semibold",
-              voucherStatus === "applied" && "text-[#1f8fd6]",
-              voucherStatus === "invalid" && "text-[#c7572d]",
+              voucherStatus === "applied" && "text-primary-400",
+              voucherStatus === "invalid" && "text-warning-700",
               voucherStatus === "error" && "text-[#d34f4f]",
             )}
           >
@@ -1185,7 +1187,7 @@ export function CheckoutForm({
               setVoucherStatus("idle");
               setVoucherMessage(null);
             }}
-            className="mt-2 text-xs font-black text-[#2f8ecf] underline"
+            className="mt-2 text-xs font-black text-primary-400 underline"
           >
             Remove applied voucher
           </button>
@@ -1207,11 +1209,11 @@ export function CheckoutForm({
         }))}
       />
 
-      <section className="rounded-[1.2rem] border border-[#d5e3ee] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+      <section className="rounded-[1.2rem] border border-ink-200 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
         <div className="mb-2 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Tip</p>
-            <h2 className="mt-1 text-lg font-black text-[#2c4f74]">Tip your rider</h2>
+            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Tip</p>
+            <h2 className="mt-1 text-lg font-black text-primary-900">Tip your rider</h2>
           </div>
         </div>
 
@@ -1228,8 +1230,8 @@ export function CheckoutForm({
                 className={cn(
                   "rounded-full border px-3 py-1.5 text-[0.76rem] font-black transition",
                   tipAmount === option && customTip === ""
-                    ? "border-[#2f8ecf] bg-[#2f8ecf] text-white"
-                    : "border-[#d8e5ef] bg-[#f6fbff] text-[#4f6d84]",
+                    ? "border-primary-400 bg-primary-400 text-white"
+                    : "border-ink-200 bg-ink-50 text-ink-500",
                 )}
               >
                 {option === 0 ? "No Tip" : formatCurrency(option)}
@@ -1248,7 +1250,7 @@ export function CheckoutForm({
               }}
               placeholder="0.00"
               inputMode="decimal"
-              className="mt-2 h-11 rounded-[0.9rem] border-[#d8e5ef] bg-[#f8fcff]"
+              className="mt-2 h-11 rounded-[0.9rem] border-ink-200 bg-ink-50"
             />
           </label>
         </div>
@@ -1256,23 +1258,23 @@ export function CheckoutForm({
 
       {isSummaryOpen ? (
         <div
-          className="fixed inset-0 z-40 bg-[#0b2b43]/35 px-4"
+          className="fixed inset-0 z-40 bg-ink-800/35 px-4"
           onClick={() => setIsSummaryOpen(false)}
           role="presentation"
         >
           <div
-            className="absolute inset-x-0 bottom-0 rounded-t-[1.4rem] border border-[#c7d9e8] bg-white p-4 shadow-[0_-10px_28px_rgba(33,126,191,0.22)]"
+            className="absolute inset-x-0 bottom-0 rounded-t-[1.4rem] border border-ink-300 bg-white p-4 shadow-[0_-10px_28px_rgba(33,126,191,0.22)]"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
             aria-label="Order summary details"
           >
-            <div className="mb-3 flex items-center justify-between gap-3 border-b border-[#dbe7f1] pb-2.5">
-              <h3 className="text-[1rem] font-black text-[#2f5878]">Order summary</h3>
+            <div className="mb-3 flex items-center justify-between gap-3 border-b border-ink-200 pb-2.5">
+              <h3 className="text-[1rem] font-black text-ink-600">Order summary</h3>
               <button
                 type="button"
                 onClick={() => setIsSummaryOpen(false)}
-                className="rounded-full bg-[#edf7ff] px-3 py-1 text-[0.72rem] font-black text-[#2f8ecf]"
+                className="rounded-full bg-primary-50 px-3 py-1 text-[0.72rem] font-black text-primary-400"
               >
                 Close
               </button>
@@ -1280,13 +1282,13 @@ export function CheckoutForm({
 
             <div className="space-y-2 text-[0.88rem]">
               {bucketEstimates.length > 0 ? (
-                <div className="mb-2 space-y-1.5 rounded-[0.9rem] border border-[#dbe7f1] bg-[#f7fbff] p-2.5">
+                <div className="mb-2 space-y-1.5 rounded-[0.9rem] border border-ink-200 bg-ink-50 p-2.5">
                   {bucketEstimates.map((entry) => (
                     <div key={entry.serviceId} className="flex items-start justify-between gap-2 text-[0.82rem]">
-                      <span className="font-semibold text-[#4c6d87]">
+                      <span className="font-semibold text-ink-500">
                         {entry.loads}x {entry.service.name}
                       </span>
-                      <span className="font-bold text-[#2f8ecf]">{formatCurrency(entry.estimate.subtotal)}</span>
+                      <span className="font-bold text-primary-400">{formatCurrency(entry.estimate.subtotal)}</span>
                     </div>
                   ))}
                 </div>
@@ -1309,7 +1311,7 @@ export function CheckoutForm({
                   />
                 )
                 : null}
-              <div className="h-px bg-[#dbe7f1]" />
+              <div className="h-px bg-ink-200" />
               <SummaryRow label="Total payable" value={formatCurrency(total)} strong />
             </div>
           </div>
@@ -1373,27 +1375,27 @@ function CheckoutSubmitButton({
 }) {
   return (
     <div className="fixed left-0 right-0 bottom-0 z-30 pointer-events-none">
-      <div className="pointer-events-auto w-full bg-gradient-to-b from-[#eaf5ff] to-[#d6eafd] shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8] pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-stretch">
+      <div className="pointer-events-auto w-full bg-gradient-to-b from-primary-50 to-primary-100 shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8] pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-stretch">
         <div className="flex items-center justify-between mb-3 px-4">
           <div className="flex flex-col leading-tight">
-            <span className="text-[1.08rem] text-[#217ebf]">
+            <span className="text-[1.08rem] text-primary-600">
               <span className="font-bold">Total</span>
-              <span className="font-medium ml-1 text-[#5d7e97]">(incl. fees and tax)</span>
+              <span className="font-medium ml-1 text-ink-500">(incl. fees and tax)</span>
             </span>
             <button
               type="button"
               onClick={onSeeSummary}
-              className="mt-0.5 w-fit text-[0.78rem] font-semibold text-[#2f8ecf] hover:underline"
+              className="mt-0.5 w-fit text-[0.78rem] font-semibold text-primary-400 hover:underline"
             >
               See summary
             </button>
           </div>
-          <span className="text-[1.08rem] font-bold text-[#43a9eb]">{formatCurrency(total)}</span>
+          <span className="text-[1.08rem] font-bold text-primary-400">{formatCurrency(total)}</span>
         </div>
         <Button
           type="submit"
           className={cn(
-            "mx-4 flex h-12 items-center justify-center rounded-full bg-[#43a9eb] px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-[#389fdf]",
+            "mx-4 flex h-12 items-center justify-center rounded-full bg-primary-400 px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-primary-400",
             disabled && "opacity-70",
           )}
           disabled={disabled || isSubmitting}
@@ -1408,8 +1410,8 @@ function CheckoutSubmitButton({
 function SummaryRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className={cn("text-[#5d7e97]", strong && "font-black text-[#2f5878]")}>{label}</span>
-      <span className={cn("font-bold text-[#1f8fd6]", strong && "text-base")}>{value}</span>
+      <span className={cn("text-ink-500", strong && "font-black text-ink-600")}>{label}</span>
+      <span className={cn("font-bold text-primary-400", strong && "text-base")}>{value}</span>
     </div>
   );
 }
@@ -1509,23 +1511,23 @@ function ScheduleCalendarPanel({
         <button
           type="button"
           onClick={() => setDisplayMonth((current) => startOfDay(new Date(current.getFullYear(), current.getMonth() - 1, 1)))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#2f8ecf] hover:bg-[#edf7ff]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary-400 hover:bg-primary-50"
           aria-label="Previous month"
         >
           <FlaticonIcon name="angle-small-left" className="text-lg" />
         </button>
-        <p className="text-base font-black text-[#2c4f74]">{monthLabel}</p>
+        <p className="text-base font-black text-primary-900">{monthLabel}</p>
         <button
           type="button"
           onClick={() => setDisplayMonth((current) => startOfDay(new Date(current.getFullYear(), current.getMonth() + 1, 1)))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#2f8ecf] hover:bg-[#edf7ff]"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary-400 hover:bg-primary-50"
           aria-label="Next month"
         >
           <FlaticonIcon name="angle-small-right" className="text-lg" />
         </button>
       </div>
 
-      <div className="grid grid-cols-7 gap-1 pb-2 text-center text-[0.78rem] font-bold text-[#6d90aa]">
+      <div className="grid grid-cols-7 gap-1 pb-2 text-center text-[0.78rem] font-bold text-ink-500">
         {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((label) => (
           <span key={label}>{label}</span>
         ))}
@@ -1535,7 +1537,7 @@ function ScheduleCalendarPanel({
         {Array.from({ length: 6 }, (_, week) => {
           const weekCells = dayCells.slice(week * 7, week * 7 + 7);
           return (
-            <div key={`week-${week}`} className="grid grid-cols-7 gap-1 rounded-full bg-[#edf7ff] px-1 py-1">
+            <div key={`week-${week}`} className="grid grid-cols-7 gap-1 rounded-full bg-primary-50 px-1 py-1">
               {weekCells.map((cell) => (
                 <button
                   key={cell.key}
@@ -1547,10 +1549,10 @@ function ScheduleCalendarPanel({
                   disabled={cell.isDisabled}
                   className={cn(
                     "mx-auto inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition",
-                    cell.isSelected && "bg-[#2f8ecf] text-white",
-                    !cell.isSelected && cell.isCurrentMonth && "text-[#2f5878] hover:bg-white",
-                    !cell.isSelected && !cell.isCurrentMonth && "text-[#9ca3af]",
-                    cell.isDisabled && "cursor-not-allowed text-[#d1d5db] hover:bg-transparent",
+                    cell.isSelected && "bg-primary-400 text-white",
+                    !cell.isSelected && cell.isCurrentMonth && "text-ink-600 hover:bg-white",
+                    !cell.isSelected && !cell.isCurrentMonth && "text-ink-400",
+                    cell.isDisabled && "cursor-not-allowed text-ink-300 hover:bg-transparent",
                   )}
                 >
                   {cell.label}
@@ -1592,10 +1594,10 @@ function ScheduleTimePanel({
             }}
             disabled={isDisabled}
             className={cn(
-              "rounded-[0.85rem] border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f8ecf]",
-              isDisabled && "cursor-not-allowed border-[#e2e8f0] bg-[#f8fafc] text-[#94a3b8]",
-              !isDisabled && isActive && "border-[#2f8ecf] bg-[#2f8ecf] text-white",
-              !isDisabled && !isActive && "border-[#c7d9e8] bg-white text-[#2f5878] hover:border-[#9fcae8]",
+              "rounded-[0.85rem] border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400",
+              isDisabled && "cursor-not-allowed border-ink-200 bg-ink-50 text-ink-400",
+              !isDisabled && isActive && "border-primary-400 bg-primary-400 text-white",
+              !isDisabled && !isActive && "border-ink-300 bg-white text-ink-600 hover:border-primary-200",
             )}
           >
             <p className="text-[0.76rem] font-black">{formatSlotTime(slot)}</p>

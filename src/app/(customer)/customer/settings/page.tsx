@@ -13,7 +13,8 @@ export default async function CustomerSettingsPage() {
     <main>
       <SettingsMenu
         fullName={fullName}
-        email={profile?.email || "customer@tapwash.app"}
+        email={profile?.email || ""}
+        username={profile?.username}
         avatarKey={profile?.avatar_key}
         preferredLanguage={locale}
         defaultPaymentLabel={defaultPayment ? `${formatPaymentMethodLabel(defaultPayment.method, locale)}${defaultPayment.masked_reference ? ` • ${defaultPayment.masked_reference}` : ""}` : dictionary.settings.notSet}

@@ -3,16 +3,63 @@
 @import "leaflet/dist/leaflet.css";
 
 @theme inline {
+  /* ── TapWash v3 design tokens ─────────────────────────────── */
+  /* Brand blue */
+  --color-primary-50: #eef7ff;
+  --color-primary-100: #d9edff;
+  --color-primary-200: #bcdfff;
+  --color-primary-300: #8ecbff;
+  --color-primary-400: #4fa9f2;
+  --color-primary-500: #1e88e5;
+  --color-primary-600: #1670c4;
+  --color-primary-700: #155a9e;
+  --color-primary-800: #174c80;
+  --color-primary-900: #163a5e;
+
+  /* Ink: blue-tinted neutrals for text, borders and surfaces */
+  --color-ink-50: #f6f9fc;
+  --color-ink-100: #edf2f7;
+  --color-ink-200: #dde6ef;
+  --color-ink-300: #c3d1de;
+  --color-ink-400: #8fa4b8;
+  --color-ink-500: #64798f;
+  --color-ink-600: #4a5e73;
+  --color-ink-700: #354a5f;
+  --color-ink-800: #22344a;
+  --color-ink-900: #101828;
+
+  /* Feedback */
+  --color-success-50: #ecfdf3;
+  --color-success-100: #d1fadf;
+  --color-success-500: #12b76a;
+  --color-success-700: #027a48;
+  --color-warning-50: #fffaeb;
+  --color-warning-100: #fef0c7;
+  --color-warning-500: #f79009;
+  --color-warning-700: #b54708;
+  --color-danger-50: #fef3f2;
+  --color-danger-100: #fee4e2;
+  --color-danger-500: #f04438;
+  --color-danger-700: #b42318;
+
+  /* Semantic aliases (kept from v2 so existing screens keep working) */
   --color-background-app: #e6f3ff;
   --color-surface-card: #ffffff;
-  --color-primary-500: #1e88e5;
+  --color-surface-muted: #f6f9fc;
   --color-text-primary: #101828;
-  --color-text-secondary: #212b3f;
-  --color-border-muted: #cbd5e1;
-  --color-text-muted: #9d9d9d;
+  --color-text-secondary: #22344a;
+  --color-text-muted: #64798f;
+  --color-border-muted: #dde6ef;
+
   --shadow-soft: 0 8px 22px rgba(16, 24, 40, 0.08);
+  --shadow-lift: 0 14px 34px rgba(22, 112, 196, 0.18);
+  --shadow-bar: 0 -8px 24px rgba(16, 24, 40, 0.08);
+
+  --radius-card: 1.25rem;
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: "Satoshi", var(--font-geist-sans), sans-serif;
 }
 
 * {
@@ -106,4 +153,35 @@ body {
   width: 0;
   height: 0;
   display: none;
+}
+
+/* ── v3 utilities ─────────────────────────────────────────── */
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+}
+
+.tw-focus {
+  outline: none;
+}
+.tw-focus:focus-visible {
+  outline: 2px solid var(--color-primary-500);
+  outline-offset: 2px;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+[dir="rtl"] .rtl-flip {
+  transform: scaleX(-1);
 }

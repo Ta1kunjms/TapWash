@@ -24,12 +24,12 @@ export function TrackingStatusTimeline({ orderId, initialStatus }: { orderId: st
   const currentIndex = useMemo(() => ORDER_STATUS_STEPS.indexOf(status), [status]);
 
   return (
-    <section className="rounded-[1rem] border border-[#d8e8f4] bg-[#f9fcff] p-3">
+    <section className="rounded-[var(--radius-card)] border border-ink-200 bg-white p-4 shadow-soft">
       <div className="mb-2 flex items-center justify-between gap-3">
-        <h2 className="text-[0.9rem] font-black text-[#5e88aa]">Request Status</h2>
+        <h2 className="font-display text-base font-bold text-ink-900">Progress</h2>
         {status !== "completed" && status !== "cancelled" ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf5] px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-[#1d8f57]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-success-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-success-500" />
             Live
           </span>
         ) : null}
@@ -46,10 +46,10 @@ export function TrackingStatusTimeline({ orderId, initialStatus }: { orderId: st
               <span
                 className={`inline-flex h-5 w-5 items-center justify-center rounded-full border text-[0.6rem] font-black ${
                   complete
-                    ? "border-[#1d94db] bg-[#1d94db] text-white"
+                    ? "border-primary-500 bg-primary-500 text-white"
                     : active
-                      ? "border-[#1d94db] bg-white text-[#1d94db]"
-                      : "border-[#c9d8e6] bg-white text-[#9bb4c8]"
+                      ? "border-primary-500 bg-primary-50 text-primary-600 ring-4 ring-primary-100"
+                      : "border-ink-300 bg-white text-ink-400"
                 }`}
                 aria-hidden="true"
               >
@@ -57,7 +57,7 @@ export function TrackingStatusTimeline({ orderId, initialStatus }: { orderId: st
               </span>
               <p
                 className={`text-[0.8rem] font-semibold ${
-                  active ? "text-[#1d94db]" : pending ? "text-[#8ba8be]" : "text-[#5f84a2]"
+                  active ? "font-bold text-primary-600" : pending ? "text-ink-400" : "text-ink-500"
                 }`}
               >
                 {STATUS_LABELS[step]}
@@ -65,7 +65,7 @@ export function TrackingStatusTimeline({ orderId, initialStatus }: { orderId: st
             </div>
           );
         })}
-        {status === "cancelled" ? <p className="text-[0.8rem] font-semibold text-rose-500">This request was cancelled.</p> : null}
+        {status === "cancelled" ? <p className="text-[0.8rem] font-semibold text-danger-700">This request was cancelled.</p> : null}
       </div>
     </section>
   );

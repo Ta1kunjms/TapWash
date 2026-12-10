@@ -188,12 +188,12 @@ export default function LocationOnboardingPage() {
       </div>
 
       <div className="fixed bottom-0 left-0 right-0 z-30">
-        <div className="mx-auto w-full max-w-md bg-gradient-to-b from-[#eaf5ff] to-[#d6eafd] px-4 pb-3 pt-4 shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8]">
+        <div className="mx-auto w-full max-w-md bg-gradient-to-b from-primary-50 to-primary-100 px-4 pb-3 pt-4 shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8]">
           <Button
             type="button"
             onClick={handleContinue}
             disabled={isRequesting}
-            className="h-12 w-full rounded-full bg-[#43a9eb] text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] hover:bg-[#389fdf]"
+            className="h-12 w-full rounded-full bg-primary-400 text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] hover:bg-primary-400"
             aria-label="Continue and allow location access"
           >
             {isRequesting ? "Requesting permission..." : "Continue"}

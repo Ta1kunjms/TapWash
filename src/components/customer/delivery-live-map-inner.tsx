@@ -51,7 +51,7 @@ export function DeliveryLiveMapInner({ rider, pickup, dropoff }: Props) {
     : null;
 
   return (
-    <div className="h-52 w-full overflow-hidden rounded-xl border border-[#d8e8f4]">
+    <div className="h-52 w-full overflow-hidden rounded-xl border border-ink-200">
       <MapContainer
         center={[rider.lat, rider.lng]}
         zoom={14}

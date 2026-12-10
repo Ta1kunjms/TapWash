@@ -1,7 +1,7 @@
 import { SubPageHeader } from "@/components/customer/mobile-chrome";
 import { updateCustomerLanguageAction } from "@/app/actions/customer";
 import { getCustomerProfile } from "@/services/customer";
-import { getCustomerDictionary } from "@/lib/i18n";
+import { getCustomerDictionary, TRANSLATED_LANGUAGES } from "@/lib/i18n";
 import { redirect } from "next/navigation";
 
 const languages = [
@@ -11,6 +11,7 @@ const languages = [
   ["ur", "🇵🇰", "Urdu", "اردو"],
   ["bn", "🇧🇩", "Bangla", "বাংলা"],
   ["tl", "🇵🇭", "Tagalog", "Tagalog"],
+  ["ceb", "🇵🇭", "Cebuano", "Bisaya"],
   ["fa", "🇮🇷", "Persian", "فارسی"],
   ["ne", "🇳🇵", "Nepali", "नेपाली"],
   ["si", "🇱🇰", "Sinhala", "සිංහල"],
@@ -41,6 +42,10 @@ export default async function CustomerLanguagePage({
     <main className="space-y-4 pb-2">
       <SubPageHeader title={dictionary.settings.language} />
 
+      <p className="px-1 text-xs text-ink-500">
+        TapWash is fully translated in English, Tagalog and Cebuano. Other languages show English for now.
+      </p>
+
       <section className="space-y-2 rounded-2xl border border-border-muted bg-white p-2 shadow-soft">
         {languages.map(([code, flag, country, native]) => {
           const selected = selectedLanguage === code;
@@ -49,6 +54,7 @@ export default async function CustomerLanguagePage({
               <input type="hidden" name="language" value={code} />
               <button
                 type="submit"
+                aria-pressed={selected}
                 className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left ${
                   selected ? "border-primary-500/60 bg-primary-500/5" : "border-border-muted"
                 }`}
@@ -57,6 +63,9 @@ export default async function CustomerLanguagePage({
                   <span className="text-2xl">{flag}</span>
                   <div>
                     <p className="text-sm font-semibold text-text-secondary">{country}</p>
+                    {TRANSLATED_LANGUAGES.includes(code) ? null : (
+                      <p className="text-[11px] text-text-muted">Coming soon · shows English</p>
+                    )}
                   </div>
                 </div>
                 <span className="text-xs text-text-muted">({native})</span>

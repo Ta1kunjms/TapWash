@@ -8,6 +8,11 @@ vi.mock("@/lib/delivery-quote", async () => {
   };
 });
 
+vi.mock("@/lib/api-auth", () => ({
+  requireSignedInUser: vi.fn(async () => null),
+}));
+
+import { requireSignedInUser } from "@/lib/api-auth";
 import { DeliveryQuoteError, getDeliveryQuote } from "@/lib/delivery-quote";
 import { POST } from "@/app/api/maps/quote/route";
 
@@ -26,6 +31,19 @@ function createValidRequestBody() {
 describe("POST /api/maps/quote", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it("returns 401 when the user is not signed in", async () => {
+    vi.mocked(requireSignedInUser).mockResolvedValueOnce(Response.json({ error: "Sign in to use maps" }, { status: 401 }));
+    const request = new Request("http://localhost/api/maps/quote", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(createValidRequestBody()),
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(401);
+    expect(getDeliveryQuote).not.toHaveBeenCalled();
   });
 
   it("returns 400 for invalid payload", async () => {
@@ -93,6 +111,7 @@ describe("POST /api/maps/quote", () => {
       fee: 85,
       etaMin: 22,
       etaMax: 40,
+      routing: "road",
       routePath: [
         { lat: 6.114, lng: 125.181 },
         { lat: 6.11, lng: 125.176 },

@@ -13,9 +13,9 @@ export default async function AdminOffersPage() {
   const offers = await listHomeOffers();
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Home Offers</h1>
+        <h1 className="font-display text-2xl font-bold text-ink-900">Home Offers</h1>
         <p className="text-sm text-text-secondary">Manage dynamic promo cards shown on the customer home page.</p>
       </div>
 
@@ -30,7 +30,7 @@ export default async function AdminOffersPage() {
           <Input required name="priority" type="number" step="1" placeholder="Priority" defaultValue={0} />
           <Input required name="accentFrom" placeholder="Accent from" defaultValue="#1e88e5" />
           <Input required name="accentTo" placeholder="Accent to" defaultValue="#5bb8ff" />
-          <select name="audience" className="h-11 rounded-2xl border border-border-muted bg-white px-3 text-sm" defaultValue="all">
+          <select name="audience" className="h-11 rounded-2xl border border-ink-200 bg-white px-3 text-sm" defaultValue="all">
             <option value="all">all</option>
             <option value="new">new</option>
             <option value="returning">returning</option>
@@ -44,20 +44,20 @@ export default async function AdminOffersPage() {
         </form>
       </Card>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-ink-200 bg-white shadow-soft">
         <table className="w-full text-left">
-          <thead className="bg-gray-50">
+          <thead className="bg-ink-50">
             <tr>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">Offer</th>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">CTA</th>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">Audience</th>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">Priority</th>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">Window</th>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">Active</th>
-              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-gray-500">Actions</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">Offer</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">CTA</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">Audience</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">Priority</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">Window</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">Active</th>
+              <th className="px-4 py-3 text-xs font-medium uppercase tracking-wider text-ink-500">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-gray-200 bg-white">
+          <tbody className="divide-y divide-ink-100 bg-white">
             {offers.map((offer) => (
               <tr key={offer.id}>
                 <td className="px-4 py-3">
@@ -78,7 +78,7 @@ export default async function AdminOffersPage() {
                     form={`update-offer-${offer.id}`}
                     name="audience"
                     defaultValue={offer.audience}
-                    className="h-11 rounded-2xl border border-border-muted bg-white px-3 text-sm"
+                    className="h-11 rounded-2xl border border-ink-200 bg-white px-3 text-sm"
                   >
                     <option value="all">all</option>
                     <option value="new">new</option>
@@ -96,7 +96,7 @@ export default async function AdminOffersPage() {
                 <td className="px-4 py-3">
                   <span
                     className={`inline-flex rounded-full px-2 py-1 text-xs font-semibold ${
-                      offer.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                      offer.is_active ? "bg-success-50 text-success-700" : "bg-danger-50 text-danger-700"
                     }`}
                   >
                     {offer.is_active ? "Active" : "Inactive"}
@@ -121,7 +121,7 @@ export default async function AdminOffersPage() {
 
                   <form action={deleteHomeOfferAction} className="inline">
                     <input type="hidden" name="offerId" value={offer.id} />
-                    <Button type="submit" variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
+                    <Button type="submit" variant="ghost" size="sm" className="text-danger-700 hover:bg-danger-50">
                       Delete
                     </Button>
                   </form>
@@ -131,7 +131,7 @@ export default async function AdminOffersPage() {
           </tbody>
         </table>
       </div>
-    </main>
+    </div>
   );
 }
 

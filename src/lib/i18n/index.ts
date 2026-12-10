@@ -1,6 +1,9 @@
 import type { SupportedLanguage } from "@/types/domain";
 
-export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ["en", "ar", "hi", "ur", "bn", "tl", "fa", "ne", "si"];
+export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ["en", "ar", "hi", "ur", "bn", "tl", "ceb", "fa", "ne", "si"];
+
+/** Languages with real translations. Others fall back to English text for now. */
+export const TRANSLATED_LANGUAGES: SupportedLanguage[] = ["en", "tl", "ceb"];
 
 export function normalizeLocale(value: string | null | undefined): SupportedLanguage {
   if (!value) return "en";
@@ -29,6 +32,7 @@ export type CustomerDictionary = {
     favorites: string;
     requests: string;
     settings: string;
+    explore?: string;
   };
   home: {
     specialOffersTitle: string;
@@ -204,6 +208,17 @@ const AUTH_DICTIONARY: Record<SupportedLanguage, AuthDictionary> = {
     signInCta: "Sign In",
     signUpCta: "Create Account",
     forgotCta: "Send Reset Link",
+  },
+  ceb: {
+    headingSignIn: "Maayong pagbalik!",
+    headingSignUp: "Paghimo og account",
+    headingForgotPassword: "I-reset ang password",
+    signInSubheading: "Mag-sign in aron magpadayon sa TapWash.",
+    signUpSubheading: "Apil sa TapWash ug sugdi karon.",
+    forgotSubheading: "Ibutang ang imong email ug padad-an ka namo og reset link.",
+    signInCta: "Mag-sign In",
+    signUpCta: "Paghimo og Account",
+    forgotCta: "Ipadala ang Reset Link",
   },
   fa: {
     headingSignIn: "Welcome back!",
@@ -454,9 +469,108 @@ const CUSTOMER_TL: CustomerDictionary = {
   },
 };
 
+const CUSTOMER_CEB: CustomerDictionary = {
+  ...CUSTOMER_EN,
+  navigation: {
+    home: "Home",
+    favorites: "Paborito",
+    requests: "Mga Order",
+    settings: "Account",
+    explore: "Pangita",
+  },
+  home: {
+    ...CUSTOMER_EN.home,
+    specialOffersTitle: "Mga Espesyal nga Offer",
+    seeAllVouchers: "Tan-awa tanang voucher",
+    featuredLaundromatsTitle: "Mga Gipili nga Laundromat",
+    serviceMapTitle: "Mapa sa Serbisyo",
+    noVerifiedShopsYet: "Wala pay verified nga shop.",
+    noFavoriteShopsYet: "Wala ka pay paborito nga laundromat.",
+    setLocationLabel: "Ibutang ang lokasyon",
+    phoneRequiredTitle: "Ibutang ang imong contact number una mag-checkout",
+    phoneRequiredBody: "Pwede ka mo-browse karon, pero kinahanglan og valid nga phone number una mo-order.",
+    updateProfileCta: "I-update ang Profile",
+  },
+  settings: {
+    ...CUSTOMER_EN.settings,
+    editProfile: "Usba ang Profile",
+    paymentMethod: "Paagi sa Pagbayad",
+    language: "Pinulongan",
+    helpCenter: "Tabang",
+    logout: "Mag-logout",
+    readyToLeave: "Mobiya na ka?",
+    leavingDescription: "Ma-sign out ka sa TapWash.",
+    staySignedIn: "Magpabilin",
+    confirmSignOut: "Oo, Mag-sign Out",
+    notSet: "Wala pa",
+    myProfile: "Akong Profile",
+    saveProfile: "I-save ang Profile",
+    passwordSecurity: "Password ug Seguridad",
+    updatePassword: "I-update ang Password",
+    profileSaved: "Na-update na ang profile.",
+    passwordSaved: "Na-update na ang password.",
+    addPaymentPreference: "Pagdugang og Paagi sa Pagbayad",
+    cashOnDelivery: "Bayad inig abot (COD)",
+    setDefaultCheckout: "Himoang default sa checkout",
+    savePreference: "I-save",
+    noSavedPreferences: "Wala pay na-save.",
+    setDefault: "Himoang default",
+    remove: "Tangtangon",
+    paymentPreferenceSaved: "Na-update ang paagi sa pagbayad.",
+    languageSaved: "Na-save ang pinulongan.",
+    supportTicketSubmitted: "Napadala na ang imong support ticket.",
+    contactSupport: "Kontaka ang Support",
+    contactSupportBody: "Isulti kanamo ang problema ug motubag mi dayon.",
+    shortSubjectPlaceholder: "Mubo nga subject",
+    describeIssuePlaceholder: "Ihulagway ang problema",
+    submitTicket: "Ipadala ang Ticket",
+    mySupportTickets: "Akong mga Support Ticket",
+    noTickets: "Wala pay ticket.",
+  },
+  requests: {
+    ...CUSTOMER_EN.requests,
+    searchPlaceholder: "Pangitaa ang mga order...",
+    active: "Aktibo",
+    completed: "Nahuman",
+    cancelled: "Gikansela",
+    bookingConfirmed: "Kumpirmado na ang booking. Diri nimo makita ang live updates.",
+    emptyStateBody: "Makita diri ang imong mga order human ka mag-book.",
+    bookLaundry: "Mag-book og Laundry",
+    justBooked: "Bag-o lang gi-book",
+    pickupPrefix: "Pickup:",
+    totalPrefix: "Total:",
+    paymentPrefix: "Bayad:",
+    trackLaundry: "Sundan ang Laundry",
+  },
+  shop: {
+    ...CUSTOMER_EN.shop,
+    goBack: "Balik",
+    share: "I-share",
+    shareCopied: "Nakopya ang link sa shop.",
+    shareFailed: "Dili ma-share ang shop karon.",
+    startingFrom: "Sugod sa",
+    capacitySuffix: "kg kapasidad",
+    about: "Mahitungod",
+    jumpTo: "Adto sa",
+    services: "Mga Serbisyo",
+    noServices: "Wala pay serbisyo.",
+    careOptions: "Mga Care Option",
+    popularAddons: "Mga Sikat nga Add-on",
+    recentReviews: "Mga Review",
+    recentReviewsEmpty: "Wala pay review. Ikaw ang una!",
+    faqTurnaroundQ: "Unsa kadugay mahuman akong labhonon?",
+    faqTurnaroundA: "Kasagaran mahuman sulod sa 24 oras depende sa gidaghanon ug sa slot.",
+    faqDelicatesQ: "Pwede ba ang delikado nga sinina?",
+    faqDelicatesA: "Oo. Pilia ang gentle-cycle o care add-on sa menu.",
+    faqPaymentQ: "Unsa nga bayad ang gidawat?",
+    faqPaymentA: "Pilia ang imong gusto nga bayad sa checkout una i-confirm ang booking.",
+  },
+};
+
 const CUSTOMER_DICTIONARY: Record<SupportedLanguage, CustomerDictionary> = {
   en: CUSTOMER_EN,
   tl: CUSTOMER_TL,
+  ceb: CUSTOMER_CEB,
   ar: CUSTOMER_EN,
   hi: CUSTOMER_EN,
   ur: CUSTOMER_EN,

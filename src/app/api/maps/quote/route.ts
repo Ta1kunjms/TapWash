@@ -1,4 +1,6 @@
 import { DeliveryQuoteError, getDeliveryQuote } from "@/lib/delivery-quote";
+import { requireSignedInUser } from "@/lib/api-auth";
+import { createClient } from "@/lib/supabase/server";
 import { z } from "zod";
 
 const optionalCoordinate = z.preprocess(
@@ -10,6 +12,7 @@ const quoteSchema = z.object({
   pickupAddress: z.string().min(5),
   dropoffAddress: z.string().min(5),
   shopLocation: z.string().min(2),
+  shopId: z.uuid().optional(),
   pickupLat: optionalCoordinate.pipe(z.number().min(-90).max(90).optional()),
   pickupLng: optionalCoordinate.pipe(z.number().min(-180).max(180).optional()),
   dropoffLat: optionalCoordinate.pipe(z.number().min(-90).max(90).optional()),
@@ -17,7 +20,10 @@ const quoteSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const body = await request.json();
+  const unauthorized = await requireSignedInUser();
+  if (unauthorized) return unauthorized;
+
+  const body = await request.json().catch(() => null);
   const parsed = quoteSchema.safeParse(body);
 
   if (!parsed.success) {
@@ -25,7 +31,23 @@ export async function POST(request: Request) {
   }
 
   try {
-    const quote = await getDeliveryQuote(parsed.data);
+    let shopLat: number | undefined;
+    let shopLng: number | undefined;
+
+    if (parsed.data.shopId) {
+      const supabase = await createClient();
+      const { data: shop } = await supabase
+        .from("laundry_shops")
+        .select("lat, lng")
+        .eq("id", parsed.data.shopId)
+        .maybeSingle();
+      if (typeof shop?.lat === "number" && typeof shop?.lng === "number") {
+        shopLat = shop.lat;
+        shopLng = shop.lng;
+      }
+    }
+
+    const quote = await getDeliveryQuote({ ...parsed.data, shopLat, shopLng });
     return Response.json(quote);
   } catch (error) {
     if (error instanceof DeliveryQuoteError) {

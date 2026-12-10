@@ -15,6 +15,7 @@ type ServiceMapShop = {
 type Props = {
   shops: ServiceMapShop[];
   userLocation?: { lat: number; lng: number };
+  heightClassName?: string;
 };
 
 function FitBounds({ shops, userLocation }: Props) {
@@ -40,7 +41,7 @@ function FitBounds({ shops, userLocation }: Props) {
   return null;
 }
 
-export function ServiceAreaMapInner({ shops, userLocation }: Props) {
+export function ServiceAreaMapInner({ shops, userLocation, heightClassName = "h-44" }: Props) {
   const router = useRouter();
 
   const shopMarkerIcon = useMemo(
@@ -78,7 +79,7 @@ export function ServiceAreaMapInner({ shops, userLocation }: Props) {
   }, [shops, userLocation]);
 
   return (
-    <div className="h-44 w-full overflow-hidden rounded-xl border border-[#d8e8f4]">
+    <div className={`${heightClassName} w-full overflow-hidden rounded-xl border border-ink-200`}>
       <MapContainer
         center={center}
         zoom={13}

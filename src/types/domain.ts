@@ -13,7 +13,7 @@ export type OrderStatus =
 
 export type PaymentStatus = "unpaid" | "partially_paid" | "paid" | "refunded";
 export type PaymentMethod = "cod" | "gcash" | "card";
-export type SupportedLanguage = "en" | "ar" | "hi" | "ur" | "bn" | "tl" | "fa" | "ne" | "si";
+export type SupportedLanguage = "en" | "ar" | "hi" | "ur" | "bn" | "tl" | "ceb" | "fa" | "ne" | "si";
 export type SupportTopic = "wash-services" | "scheduling" | "payments" | "account" | "other";
 export type SupportTicketStatus = "open" | "in_progress" | "resolved" | "closed";
 export type DeliveryStatus = "assigned" | "picked_up" | "in_transit" | "delivered" | "failed" | "cancelled";

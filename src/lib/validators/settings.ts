@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const supportedLanguages = ["en", "ar", "hi", "ur", "bn", "tl", "fa", "ne", "si"] as const;
+const supportedLanguages = ["en", "ar", "hi", "ur", "bn", "tl", "ceb", "fa", "ne", "si"] as const;
 const paymentMethods = ["cod", "gcash", "card"] as const;
 const supportTopics = ["wash-services", "scheduling", "payments", "account", "other"] as const;
 const supportTicketStatuses = ["open", "in_progress", "resolved", "closed"] as const;

@@ -1,4 +1,5 @@
 import { reverseGeocode } from "@/lib/geocoding";
+import { requireSignedInUser } from "@/lib/api-auth";
 import { z } from "zod";
 
 const reverseSchema = z.object({
@@ -7,6 +8,9 @@ const reverseSchema = z.object({
 });
 
 export async function GET(request: Request) {
+  const unauthorized = await requireSignedInUser();
+  if (unauthorized) return unauthorized;
+
   const url = new URL(request.url);
   const parsed = reverseSchema.safeParse({
     lat: url.searchParams.get("lat"),

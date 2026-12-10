@@ -6,14 +6,14 @@ import { useRef, useState } from "react";
 
 type Props = {
   orderId: string;
+  riderId: string;
   defaultTargetLat: number | null;
   defaultTargetLng: number | null;
 };
 
-export function DispatchSimulator({ orderId, defaultTargetLat, defaultTargetLng }: Props) {
+export function DispatchSimulator({ orderId, riderId, defaultTargetLat, defaultTargetLng }: Props) {
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const [running, setRunning] = useState(false);
-  const [riderId, setRiderId] = useState("");
   const [startLat, setStartLat] = useState(14.5995);
   const [startLng, setStartLng] = useState(120.9842);
   const [targetLat, setTargetLat] = useState(defaultTargetLat ?? 14.6095);
@@ -34,7 +34,12 @@ export function DispatchSimulator({ orderId, defaultTargetLat, defaultTargetLng 
       }),
     });
 
-    if (!response.ok) return;
+    if (!response.ok) {
+      const body = (await response.json().catch(() => null)) as { error?: string } | null;
+      setLastPoint(body?.error ?? "Simulation step failed");
+      stopSimulation();
+      return;
+    }
     const data = (await response.json()) as { lat: number; lng: number; closeEnough: boolean };
     setStartLat(data.lat);
     setStartLng(data.lng);
@@ -64,10 +69,9 @@ export function DispatchSimulator({ orderId, defaultTargetLat, defaultTargetLng 
   }
 
   return (
-    <div className="mt-3 rounded-xl border border-border-muted bg-background-app p-3">
+    <div className="mt-2 rounded-xl bg-white p-3">
       <p className="text-xs font-semibold text-text-secondary">Auto Simulate Rider Movement</p>
-      <div className="mt-2 grid gap-2 md:grid-cols-5">
-        <Input value={riderId} onChange={(event) => setRiderId(event.target.value)} placeholder="Rider ID" />
+      <div className="mt-2 grid gap-2 md:grid-cols-4">
         <Input type="number" step="0.00001" value={startLat} onChange={(event) => setStartLat(Number(event.target.value))} placeholder="Start lat" />
         <Input type="number" step="0.00001" value={startLng} onChange={(event) => setStartLng(Number(event.target.value))} placeholder="Start lng" />
         <Input type="number" step="0.00001" value={targetLat} onChange={(event) => setTargetLat(Number(event.target.value))} placeholder="Target lat" />

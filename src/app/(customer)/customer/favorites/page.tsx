@@ -4,6 +4,8 @@ import { getSelectedCustomerAddress } from "@/services/addresses";
 import { getFavoriteShops } from "@/services/favorites";
 import { getCustomerProfile, getInitials } from "@/services/customer";
 import { getUnreadNotificationCount } from "@/services/notifications";
+import { buttonStyles } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/kit";
 import Link from "next/link";
 
 export default async function CustomerFavoritesPage({
@@ -37,42 +39,50 @@ export default async function CustomerFavoritesPage({
         notificationCount={notificationCount}
       />
 
+      <h1 className="font-display text-2xl font-bold text-ink-900">Saved laundromats</h1>
+
       {favorites.length === 0 ? (
-        <section className="rounded-2xl border border-border-muted bg-background-app/40 px-4 py-12 text-center">
-          <div className="mx-auto mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-primary-500/20 text-5xl text-primary-500">
-            ♡
-          </div>
-          <h1 className="text-3xl font-black text-primary-500/80">No favorites yet</h1>
-          <p className="mx-auto mt-2 max-w-xs text-sm text-primary-500/70">
-            Save laundromats you love to access them quickly next time.
-          </p>
-        </section>
+        <EmptyState
+          icon="heart"
+          title={q ? "No saved shops match" : "No saved shops yet"}
+          body="Tap the heart on any laundromat to keep it here for quick booking."
+          actionHref="/customer/shops"
+          actionLabel="Explore laundromats"
+        />
       ) : (
-        <section className="space-y-3 pb-2">
+        <ul className="space-y-3 pb-2">
           {favorites.map((shop) => (
-            <article key={shop.id} className="rounded-2xl border border-border-muted bg-white p-4 shadow-soft">
+            <li key={shop.id} className="rounded-[var(--radius-card)] border border-ink-200 bg-white p-4 shadow-soft">
               <div className="flex items-start justify-between gap-2">
-                <h2 className="text-lg font-bold text-primary-500">{shop.shop_name}</h2>
-                {shop.distance_km !== null ? (
-                  <span className="text-xs font-semibold text-primary-500">{shop.distance_km} km</span>
-                ) : (
-                  <span className="text-xs text-text-muted">Set location to see distance</span>
-                )}
+                <div className="min-w-0">
+                  <h2 className="font-display truncate text-base font-bold text-ink-900">{shop.shop_name}</h2>
+                  <p className="truncate text-xs text-ink-500">
+                    {shop.location}
+                    {shop.distance_km !== null ? ` · ${shop.distance_km} km` : ""}
+                  </p>
+                </div>
+                <FavoriteToggleButton shopId={shop.id} initialIsFavorite variant="icon" />
               </div>
-              <p className="mt-1 text-sm text-text-secondary">{shop.location}</p>
-              <p className="mt-1 text-xs text-text-muted">⭐ {shop.rating_avg ?? 0} ({shop.total_reviews ?? 0})</p>
-              <div className="mt-3 flex gap-2">
-                <FavoriteToggleButton shopId={shop.id} initialIsFavorite variant="pill" />
-                <Link
-                  className="inline-flex h-9 items-center rounded-xl bg-primary-500 px-3 text-xs font-semibold text-white"
-                  href={`/customer/shops/${shop.id}`}
-                >
-                  View Laundromat
+              <div className="mt-2 flex items-center gap-2 text-xs">
+                {shop.total_reviews ? (
+                  <span className="font-bold text-warning-700">★ {Number(shop.rating_avg ?? 0).toFixed(1)} ({shop.total_reviews})</span>
+                ) : (
+                  <span className="font-bold text-primary-600">New</span>
+                )}
+                <span className="text-ink-400">·</span>
+                <span className="text-ink-600">From ₱{Number(shop.starting_price ?? 0).toFixed(0)}</span>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Link className={buttonStyles({ variant: "secondary", size: "sm" })} href={`/customer/shops/${shop.id}`}>
+                  View shop
+                </Link>
+                <Link className={buttonStyles({ size: "sm" })} href={`/customer/orders/new?shopId=${shop.id}`}>
+                  Book now
                 </Link>
               </div>
-            </article>
+            </li>
           ))}
-        </section>
+        </ul>
       )}
     </main>
   );

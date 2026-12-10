@@ -62,8 +62,8 @@ export function DeliveryMap({ orderId, pickupLat, pickupLng, dropoffLat, dropoff
 
   if (!location && !delivery) {
     return (
-      <section className="rounded-[1rem] border border-[#d8e8f4] bg-[#f9fcff] p-4 text-center">
-        <p className="text-[0.82rem] font-semibold text-[#6d90aa]">Waiting for rider tracking data.</p>
+      <section className="rounded-[1rem] border border-ink-200 bg-ink-50 p-4 text-center">
+        <p className="text-[0.82rem] font-semibold text-ink-500">Waiting for rider tracking data.</p>
       </section>
     );
   }
@@ -75,12 +75,12 @@ export function DeliveryMap({ orderId, pickupLat, pickupLng, dropoffLat, dropoff
   const riderPoint = location ? { lat: location.lat, lng: location.lng } : null;
 
   return (
-    <section className="rounded-[1rem] border border-[#d8e8f4] bg-[#f9fcff] p-3">
+    <section className="rounded-[1rem] border border-ink-200 bg-ink-50 p-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-[#6d90aa]">Live rider tracking</p>
+        <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-ink-500">Live rider tracking</p>
         {hasLocation ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-[#ecfdf5] px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.08em] text-[#1d8f57]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#22c55e]" />
+          <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-1 text-[0.65rem] font-black uppercase tracking-[0.08em] text-success-700">
+            <span className="h-1.5 w-1.5 rounded-full bg-success-500" />
             Live
           </span>
         ) : null}
@@ -93,43 +93,43 @@ export function DeliveryMap({ orderId, pickupLat, pickupLng, dropoffLat, dropoff
             pickup={pickupLat !== null && pickupLng !== null ? { lat: pickupLat, lng: pickupLng } : null}
             dropoff={dropoffLat !== null && dropoffLng !== null ? { lat: dropoffLat, lng: dropoffLng } : null}
           />
-          <p className="mt-1 text-[0.68rem] font-semibold text-[#89a7bd]">Blue marker: rider • Green: pickup • Red: destination</p>
+          <p className="mt-1 text-[0.68rem] font-semibold text-ink-400">Blue marker: rider • Green: pickup • Red: destination</p>
         </div>
       ) : null}
 
       <div className="mt-2 grid grid-cols-3 gap-2">
-        <div className="rounded-lg border border-[#e0ecf5] bg-white px-2.5 py-2 text-center">
-          <p className="text-[0.62rem] font-black uppercase tracking-[0.08em] text-[#91aec4]">Distance</p>
-          <p className="mt-1 text-[0.9rem] font-black text-[#178bd1]">{liveDistanceKm !== null ? `${liveDistanceKm} km` : "--"}</p>
+        <div className="rounded-lg border border-ink-200 bg-white px-2.5 py-2 text-center">
+          <p className="text-[0.62rem] font-black uppercase tracking-[0.08em] text-ink-400">Distance</p>
+          <p className="mt-1 text-[0.9rem] font-black text-primary-400">{liveDistanceKm !== null ? `${liveDistanceKm} km` : "--"}</p>
         </div>
-        <div className="rounded-lg border border-[#e0ecf5] bg-white px-2.5 py-2 text-center">
-          <p className="text-[0.62rem] font-black uppercase tracking-[0.08em] text-[#91aec4]">ETA</p>
-          <p className="mt-1 text-[0.9rem] font-black text-[#178bd1]">{arrivalClock}</p>
+        <div className="rounded-lg border border-ink-200 bg-white px-2.5 py-2 text-center">
+          <p className="text-[0.62rem] font-black uppercase tracking-[0.08em] text-ink-400">ETA</p>
+          <p className="mt-1 text-[0.9rem] font-black text-primary-400">{arrivalClock}</p>
         </div>
-        <div className="rounded-lg border border-[#e0ecf5] bg-white px-2.5 py-2 text-center">
-          <p className="text-[0.62rem] font-black uppercase tracking-[0.08em] text-[#91aec4]">Status</p>
+        <div className="rounded-lg border border-ink-200 bg-white px-2.5 py-2 text-center">
+          <p className="text-[0.62rem] font-black uppercase tracking-[0.08em] text-ink-400">Status</p>
           <p className="mt-1 text-[0.78rem] font-black capitalize" style={{ color: statusColor }}>
             {statusLabel}
           </p>
         </div>
       </div>
 
-      <div className="mt-2 rounded-lg border border-[#e0ecf5] bg-white p-2.5">
+      <div className="mt-2 rounded-lg border border-ink-200 bg-white p-2.5">
         {hasLocation ? (
           <>
-            <p className="text-[0.76rem] font-semibold text-[#577995]">📍 {location?.lat.toFixed(5)}, {location?.lng.toFixed(5)}</p>
-            <p className="text-[0.7rem] font-medium text-[#93adc2]">Updated {new Date(location?.updated_at ?? "").toLocaleTimeString()}</p>
+            <p className="text-[0.76rem] font-semibold text-ink-500">📍 {location?.lat.toFixed(5)}, {location?.lng.toFixed(5)}</p>
+            <p className="text-[0.7rem] font-medium text-ink-400">Updated {new Date(location?.updated_at ?? "").toLocaleTimeString()}</p>
           </>
         ) : (
-          <p className="text-[0.76rem] font-semibold text-[#93adc2]">Location pending</p>
+          <p className="text-[0.76rem] font-semibold text-ink-400">Location pending</p>
         )}
       </div>
 
-      <p className="mt-2 text-[0.74rem] font-semibold text-[#7f9db4]">
+      <p className="mt-2 text-[0.74rem] font-semibold text-ink-400">
         Delivery status: {delivery?.status ?? "assigned"} · ETA {delivery?.eta_minutes ?? "-"} mins
       </p>
 
-      <a className="mt-1 inline-block text-[0.74rem] font-black text-[#178bd1] underline" href={mapHref} target="_blank" rel="noreferrer">
+      <a className="mt-1 inline-block text-[0.74rem] font-black text-primary-400 underline" href={mapHref} target="_blank" rel="noreferrer">
         Open in Google Maps
       </a>
     </section>

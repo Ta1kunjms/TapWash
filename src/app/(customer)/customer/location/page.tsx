@@ -66,15 +66,15 @@ export default async function CustomerLocationPage({
         <div className="relative flex items-center justify-center">
           <Link
             href="/customer"
-            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#0081c9] transition hover:bg-white/40"
+            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-primary-600 transition hover:bg-white/40"
             aria-label="Go back to home"
           >
             <FlaticonIcon name="angle-small-left" className="text-2xl" />
           </Link>
 
           <div className="min-w-0 px-12 text-center">
-            <h1 className="text-[1.25rem] font-black leading-[0.92] text-[#233f6e]">Set Pickup Location</h1>
-            <p className="mt-1 truncate text-[0.92rem] font-semibold text-[#1f93d8]">Choose by typing, map pin, or current location</p>
+            <h1 className="text-[1.25rem] font-black leading-[0.92] text-primary-800">Set Pickup Location</h1>
+            <p className="mt-1 truncate text-[0.92rem] font-semibold text-primary-400">Choose by typing, map pin, or current location</p>
           </div>
         </div>
       </section>

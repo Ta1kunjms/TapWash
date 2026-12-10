@@ -28,17 +28,9 @@ async function getWebPush() {
   return webPushModule.default;
 }
 
-export async function sendPushToUser(userId: string, payload: PushPayload) {
+async function deliver(subscriptions: Array<{ subscription: unknown }>, payload: PushPayload) {
   const webPush = await getWebPush();
   if (!webPush) return;
-
-  const supabase = await createClient();
-  const { data: subscriptions, error } = await supabase
-    .from("push_subscriptions")
-    .select("id, subscription")
-    .eq("user_id", userId);
-
-  if (error || !subscriptions || subscriptions.length === 0) return;
 
   await Promise.all(
     subscriptions.map(async (row) => {
@@ -48,15 +40,33 @@ export async function sendPushToUser(userId: string, payload: PushPayload) {
       }
 
       try {
-        await webPush.sendNotification(
-          subscription,
-          JSON.stringify(payload),
-        );
+        await webPush.sendNotification(subscription, JSON.stringify(payload));
       } catch {
-        return;
+        // Expired or revoked subscriptions are ignored.
       }
     }),
   );
+}
+
+/**
+ * Sends a push to the other party of an order. Database rules only let a user read
+ * their own subscriptions, so this goes through get_order_push_subscriptions(),
+ * which checks that the caller is part of the order.
+ */
+export async function sendOrderPush(orderId: string, target: "customer" | "shop", payload: Omit<PushPayload, "orderId">) {
+  if (!process.env.WEB_PUSH_PRIVATE_KEY || !process.env.NEXT_PUBLIC_WEB_PUSH_PUBLIC_KEY) return;
+
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc("get_order_push_subscriptions", {
+      p_order_id: orderId,
+      p_target: target,
+    });
+    if (error || !Array.isArray(data) || data.length === 0) return;
+    await deliver(data as Array<{ subscription: unknown }>, { ...payload, orderId });
+  } catch {
+    // Push is best-effort; never block the order flow.
+  }
 }
 
 export async function savePushSubscription(subscription: StoredPushSubscription) {

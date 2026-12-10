@@ -1,17 +1,13 @@
-import Link from "next/link";
+import { PartnerBottomNav, PartnerSidebar } from "@/components/partner/partner-nav";
+import { PushSubscribe } from "@/components/pwa/push-subscribe";
 
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="mx-auto grid min-h-screen max-w-6xl gap-4 p-4 md:grid-cols-[220px_1fr]">
-      <aside className="hidden rounded-2xl border border-border-muted bg-white p-4 md:block">
-        <nav className="space-y-2 text-sm">
-          <Link className="block" href="/shop">Dashboard</Link>
-          <Link className="block" href="/shop/orders">Orders</Link>
-          <Link className="block" href="/shop/services">Services</Link>
-          <Link className="block" href="/shop/dispatch">Dispatch</Link>
-        </nav>
-      </aside>
-      <main>{children}</main>
+    <div className="mx-auto grid min-h-screen max-w-6xl gap-5 p-4 pb-28 md:grid-cols-[230px_1fr] md:pb-6">
+      <PartnerSidebar />
+      <main className="min-w-0">{children}</main>
+      <PartnerBottomNav />
+      <PushSubscribe />
     </div>
   );
 }

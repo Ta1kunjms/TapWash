@@ -1,11 +1,11 @@
 import { MobileTopBar } from "@/components/customer/mobile-chrome";
 import { FlaticonIcon } from "@/components/ui/flaticon-icon";
 import { getCustomerProfile, getInitials } from "@/services/customer";
-import { getMyNotificationFeed, markNotificationsReadNow } from "@/services/notifications";
+import { describeOrderEvent, getMyNotificationFeed, markNotificationsReadNow } from "@/services/notifications";
 import Link from "next/link";
 
-function toReadableEvent(eventType: string) {
-  return eventType.replaceAll("_", " ").replace(/\b\w/g, (char) => char.toUpperCase());
+function toReadableEvent(eventType: string, payload?: unknown) {
+  return describeOrderEvent(eventType, (payload ?? {}) as Record<string, unknown>);
 }
 
 function shopNameFromEvent(event: {
@@ -68,7 +68,7 @@ export default async function CustomerNotificationsPage({
   const filteredEvents = normalizedQuery
     ? events.filter((event) => {
         const shopName = shopNameFromEvent(event).toLowerCase();
-        const eventLabel = toReadableEvent(event.event_type).toLowerCase();
+        const eventLabel = toReadableEvent(event.event_type, event.payload).toLowerCase();
         return shopName.includes(normalizedQuery) || eventLabel.includes(normalizedQuery);
       })
     : events;
@@ -108,7 +108,7 @@ export default async function CustomerNotificationsPage({
       />
 
       <section className="space-y-1">
-        <h1 className="text-3xl font-black text-primary-500">Notifications</h1>
+        <h1 className="font-display text-2xl font-bold text-ink-900">Notifications</h1>
         <p className="text-sm text-text-secondary/70">Latest updates about your orders and delivery progress.</p>
       </section>
 
@@ -131,18 +131,14 @@ export default async function CustomerNotificationsPage({
                     key={event.id}
                     href={(() => {
                       const meta = orderMetaFromEvent(event);
-                      const tab = tabFromStatus(meta.status);
-                      const params = new URLSearchParams({ tab });
-                      if (meta.id) {
-                        params.set("orderId", meta.id);
-                      }
-                      return `/customer/requests?${params.toString()}`;
+                      if (meta.id) return `/customer/requests/${meta.id}`;
+                      return `/customer/requests?tab=${tabFromStatus(meta.status)}`;
                     })()}
                     className="block rounded-2xl border border-border-muted bg-white p-4 shadow-soft transition hover:-translate-y-0.5 hover:shadow-lg"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <p className="text-sm font-semibold text-text-secondary">{toReadableEvent(event.event_type)}</p>
+                        <p className="text-sm font-semibold text-text-secondary">{toReadableEvent(event.event_type, event.payload)}</p>
                         <p className="mt-0.5 text-xs text-text-muted">{shopNameFromEvent(event)}</p>
                       </div>
                       <span className="text-[11px] font-medium text-text-muted">{new Date(event.created_at).toLocaleTimeString()}</span>

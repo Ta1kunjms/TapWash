@@ -4,10 +4,10 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
+      // Shop cover images can come from Supabase Storage or any HTTPS link an admin pastes.
       {
         protocol: "https",
-        hostname: "source.unsplash.com",
-        pathname: "/**",
+        hostname: "**",
       },
     ],
   },

@@ -3,6 +3,7 @@
 import { createClient } from "@/lib/supabase/client";
 import { FlaticonIcon } from "@/components/ui/flaticon-icon";
 import { getCustomerAvatarByKey } from "@/lib/avatar-catalog";
+import { NotificationToggle } from "@/components/pwa/notification-toggle";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -11,6 +12,7 @@ import { useEffect, useState } from "react";
 type Props = {
   fullName: string;
   email: string;
+  username?: string | null;
   avatarKey?: string | null;
   preferredLanguage: string;
   defaultPaymentLabel: string;
@@ -27,7 +29,7 @@ type Props = {
   };
 };
 
-export function SettingsMenu({ fullName, email, avatarKey, preferredLanguage, defaultPaymentLabel, labels }: Props) {
+export function SettingsMenu({ fullName, email, username, avatarKey, preferredLanguage, defaultPaymentLabel, labels }: Props) {
   const [open, setOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [avatarImageSrc, setAvatarImageSrc] = useState(getCustomerAvatarByKey(avatarKey).src);
@@ -60,8 +62,8 @@ export function SettingsMenu({ fullName, email, avatarKey, preferredLanguage, de
               setAvatarImageSrc(getCustomerAvatarByKey(null).src);
             }}
           />
-          <h1 className="text-2xl font-bold text-text-secondary">{fullName}</h1>
-          <p className="text-sm text-text-muted">@{email.split("@")[0] ?? "customer"}</p>
+          <h1 className="font-display text-2xl font-bold text-ink-900">{fullName}</h1>
+          {username ? <p className="text-sm font-semibold text-primary-600">@{username}</p> : null}
           <p className="text-sm text-text-muted">{email}</p>
         </div>
 
@@ -70,6 +72,7 @@ export function SettingsMenu({ fullName, email, avatarKey, preferredLanguage, de
           <SettingsLink href="/customer/settings/payment" label={labels.paymentMethod} subtitle={defaultPaymentLabel} icon="wallet" />
           <SettingsLink href="/customer/settings/language" label={labels.language} subtitle={preferredLanguage.toUpperCase()} icon="language" />
           <SettingsLink href="/customer/settings/help" label={labels.helpCenter} icon="help" />
+          <NotificationToggle />
 
           <button
             type="button"

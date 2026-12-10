@@ -1,3 +1,5 @@
+import { getTimeOfDay } from "@/lib/shop-hours";
+
 const HOME_GREETINGS = {
   morning: [
     "Laundry made easy for your morning.",
@@ -28,10 +30,7 @@ const HOME_GREETINGS = {
 type GreetingPeriod = keyof typeof HOME_GREETINGS;
 
 function getGreetingPeriod(date = new Date()): GreetingPeriod {
-  const hour = date.getHours();
-  if (hour < 12) return "morning";
-  if (hour < 18) return "afternoon";
-  return "evening";
+  return getTimeOfDay(date);
 }
 
 function hashSeed(seed: string): number {
@@ -46,7 +45,9 @@ export function getHomeGreeting(nameSeed: string): string {
   const period = getGreetingPeriod();
   const options = HOME_GREETINGS[period];
 
-  const normalizedSeed = nameSeed.trim().toLowerCase() || "tapwash";
+  // Same greeting all day for a person, a different one tomorrow.
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Manila" });
+  const normalizedSeed = `${nameSeed.trim().toLowerCase() || "tapwash"}-${day}`;
   const pick = hashSeed(normalizedSeed) % options.length;
   return options[pick];
 }

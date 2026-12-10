@@ -1,3 +1,4 @@
+import { sanitizeSearchTerm } from "@/lib/search";
 import { haversineDistanceKm } from "@/lib/delivery-quote";
 import { createClient } from "@/lib/supabase/server";
 
@@ -88,7 +89,7 @@ export async function getFavoriteShops(input?: {
     .eq("customer_id", user.id)
     .order("created_at", { ascending: false });
 
-  const trimmedSearch = input?.search?.trim();
+  const trimmedSearch = sanitizeSearchTerm(input?.search);
   if (trimmedSearch) {
     query = query.or(`shop_name.ilike.%${trimmedSearch}%,location.ilike.%${trimmedSearch}%`, {
       foreignTable: "laundry_shops",

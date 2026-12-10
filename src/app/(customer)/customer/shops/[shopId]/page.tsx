@@ -9,7 +9,10 @@ import { roleToPath } from "@/lib/roles";
 import { getCurrentUserRole } from "@/services/auth";
 import { getCustomerProfile } from "@/services/customer";
 import { listFavoriteShopIds } from "@/services/favorites";
-import { getShopRecentReviewerAvatars, getVerifiedShopByIdWithServices } from "@/services/shops";
+import { getShopReviews, getVerifiedShopByIdWithServices } from "@/services/shops";
+import { Badge } from "@/components/ui/badge";
+import { StarRating } from "@/components/ui/kit";
+import { formatShopHours, getShopOpenStatus } from "@/lib/shop-hours";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -30,11 +33,11 @@ export default async function CustomerShopDetailPage({
   if (role !== "customer") redirect(roleToPath(role));
 
   const { shopId } = await params;
-  const [shop, favoriteShopIds, profile, recentReviewers] = await Promise.all([
+  const [shop, favoriteShopIds, profile, reviews] = await Promise.all([
     getVerifiedShopByIdWithServices(shopId),
     listFavoriteShopIds(),
     getCustomerProfile(),
-    getShopRecentReviewerAvatars(shopId, 4),
+    getShopReviews(shopId, 8),
   ]);
   const dictionary = getCustomerDictionary(profile?.preferred_language ?? "en");
 
@@ -44,7 +47,8 @@ export default async function CustomerShopDetailPage({
 
   const isFavorite = favoriteShopIds.includes(shop.id);
   const heroImage = shop.cover_image_url?.trim() || "/tapwash-logo.png";
-  const reviewerAvatars = recentReviewers.map((review) => getCustomerAvatarByKey(review.avatar_key));
+  const openStatus = getShopOpenStatus(shop);
+  const isPaused = openStatus.status === "paused";
   const shopLoadCapacityKg = typeof shop.load_capacity_kg === "number" ? shop.load_capacity_kg : null;
 
   const services: ShopService[] = Array.isArray(shop.services)
@@ -124,7 +128,14 @@ export default async function CustomerShopDetailPage({
 
         <div className="mb-4">
           <h1 className="text-[2rem] font-black leading-tight text-text-primary">{shop.shop_name}</h1>
-          <p className="mt-1 text-sm text-text-muted">{shop.location}</p>
+          <p className="mt-1 text-sm text-ink-500">{shop.location}</p>
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <Badge tone={openStatus.status === "open" ? "success" : openStatus.status === "closing_soon" ? "warning" : "neutral"}>
+              {openStatus.label}
+            </Badge>
+            <Badge tone="brand">{formatShopHours(shop.opening_time, shop.closing_time)}</Badge>
+            {shop.eta_min && shop.eta_max ? <Badge>{shop.eta_min}–{shop.eta_max} min turnaround</Badge> : null}
+          </div>
           {shopLoadCapacityKg ? (
             <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-border-muted bg-surface-card px-3 py-1 text-xs font-semibold text-text-secondary">
               <FlaticonIcon name="weight" className="text-sm text-primary-500" />
@@ -154,17 +165,11 @@ export default async function CustomerShopDetailPage({
             {dictionary.shop.about}
           </h2>
           <p className="text-sm leading-relaxed text-text-secondary">{shop.description || dictionary.shop.aboutFallback}</p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <span className="rounded-full bg-primary-500/10 px-3 py-1 text-[0.7rem] font-semibold text-primary-500">
-              {dictionary.shop.modernMachines}
-            </span>
-            <span className="rounded-full bg-primary-500/10 px-3 py-1 text-[0.7rem] font-semibold text-primary-500">
-              {dictionary.shop.gentleChemicals}
-            </span>
-            <span className="rounded-full bg-primary-500/10 px-3 py-1 text-[0.7rem] font-semibold text-primary-500">
-              {dictionary.shop.pickupDeliveryReady}
-            </span>
-          </div>
+          {shop.contact_phone ? (
+            <a href={`tel:${shop.contact_phone}`} className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold text-primary-600">
+              <FlaticonIcon name="phone-call" /> {shop.contact_phone}
+            </a>
+          ) : null}
         </div>
 
         <div className="mb-5">
@@ -307,25 +312,37 @@ export default async function CustomerShopDetailPage({
           <h2 className="mb-3 text-xs font-black uppercase tracking-[0.15em] text-primary-500/75">
             {dictionary.shop.recentReviews}
           </h2>
-          {reviewerAvatars.length > 0 ? (
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center">
-                {reviewerAvatars.map((avatar, index) => (
-                  <div
-                    key={`${avatar.key}-${index}`}
-                    className={cn(
-                      "relative h-10 w-10 overflow-hidden rounded-full border-2 border-white shadow-sm",
-                      index > 0 ? "-ml-3" : "",
-                    )}
-                  >
-                    <Image src={avatar.src} alt={avatar.label} fill sizes="40px" className="object-cover" />
-                  </div>
-                ))}
+          {reviews.length > 0 ? (
+            <div className="space-y-3">
+              <div className="flex items-center gap-2">
+                <StarRating value={Number(shop.rating_avg ?? 0)} size="md" />
+                <span className="text-xs text-ink-500">{shop.total_reviews ?? reviews.length} review{(shop.total_reviews ?? reviews.length) === 1 ? "" : "s"}</span>
               </div>
-              <p className="text-sm font-semibold text-text-secondary">{dictionary.shop.trustedByCustomers}</p>
+              <ul className="divide-y divide-ink-100">
+                {reviews.map((review) => {
+                  const avatar = getCustomerAvatarByKey(review.avatar_key);
+                  return (
+                    <li key={review.id} className="flex gap-3 py-3">
+                      <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-full bg-primary-50">
+                        <Image src={avatar.src} alt="" fill sizes="36px" className="object-cover" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-sm font-bold text-ink-900">{review.reviewer_name}</p>
+                          <StarRating value={review.rating} showValue={false} />
+                        </div>
+                        {review.comment ? <p className="mt-1 text-sm leading-relaxed text-ink-700">{review.comment}</p> : null}
+                        <p className="mt-1 text-[11px] text-ink-400">
+                          {new Date(review.created_at).toLocaleDateString("en-PH", { month: "short", day: "numeric", year: "numeric" })}
+                        </p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
             </div>
           ) : (
-            <p className="text-sm text-text-muted">{dictionary.shop.recentReviewsEmpty}</p>
+            <p className="text-sm text-ink-500">{dictionary.shop.recentReviewsEmpty}</p>
           )}
         </section>
 
@@ -343,13 +360,19 @@ export default async function CustomerShopDetailPage({
 
       <div className="fixed bottom-0 left-0 right-0 z-30 pointer-events-none">
         <div className="mx-auto max-w-md px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3 bg-gradient-to-t from-background-app via-background-app/95 to-transparent">
+          {isPaused ? (
+            <p className="pointer-events-auto flex h-12 items-center justify-center rounded-full bg-ink-200 px-6 text-sm font-bold text-ink-600">
+              This shop isn&apos;t taking orders right now
+            </p>
+          ) : (
           <Link
             href={`/customer/orders/new?shopId=${encodeURIComponent(shop.id)}`}
-            className="pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-full bg-[#43a9eb] px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-[#389fdf]"
+            className="pointer-events-auto flex h-12 items-center justify-center gap-2 rounded-full bg-primary-400 px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-primary-400"
           >
             <FlaticonIcon name="shopping-cart" className="text-lg" />
             {dictionary.shop.showBucket}
           </Link>
+          )}
         </div>
       </div>
     </main>
@@ -373,9 +396,9 @@ function FaqItem({ question, answer }: { question: string; answer: string }) {
 
 function getServiceIconTone(name: string) {
   const normalized = name.toLowerCase();
-  if (normalized.includes("wash")) return { badge: "WA", className: "bg-[#e1f2ff] text-[#0f8fd9]" };
-  if (normalized.includes("dry")) return { badge: "DR", className: "bg-[#ddf5f0] text-[#17a489]" };
-  if (normalized.includes("fold")) return { badge: "FO", className: "bg-[#ece9ff] text-[#6c5bd5]" };
-  if (normalized.includes("iron")) return { badge: "IR", className: "bg-[#fff1df] text-[#d8892e]" };
-  return { badge: "SV", className: "bg-[#edf3f8] text-[#4f8db8]" };
+  if (normalized.includes("wash")) return { badge: "WA", className: "bg-primary-100 text-primary-400" };
+  if (normalized.includes("dry")) return { badge: "DR", className: "bg-success-50 text-[#17a489]" };
+  if (normalized.includes("fold")) return { badge: "FO", className: "bg-primary-100 text-[#6c5bd5]" };
+  if (normalized.includes("iron")) return { badge: "IR", className: "bg-warning-50 text-warning-500" };
+  return { badge: "SV", className: "bg-ink-100 text-ink-500" };
 }

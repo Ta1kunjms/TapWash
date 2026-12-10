@@ -6,6 +6,7 @@ import {
   createAdminVoucher,
   createShop,
   deleteHomeOffer,
+  deleteReview,
   deleteShop,
   deleteVoucher,
   setUserSuspended,
@@ -18,11 +19,35 @@ import {
   verifyShop,
 } from "@/services/admin";
 import { updateSupportTicketStatus } from "@/services/support";
+import { createClient } from "@/lib/supabase/server";
+import { logOrderEvent } from "@/services/notifications";
 import { supportTicketStatusUpdateSchema } from "@/lib/validators/settings";
 
 function toNumber(value: FormDataEntryValue | null, fallback = 0): number {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : fallback;
+}
+
+function toOptionalCoordinate(value: FormDataEntryValue | null, limit: number): number | null {
+  const raw = String(value ?? "").trim();
+  if (!raw) return null;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && Math.abs(parsed) <= limit ? parsed : null;
+}
+
+function toTime(value: FormDataEntryValue | null, fallback: string) {
+  const raw = String(value ?? "").trim();
+  return /^\d{2}:\d{2}$/.test(raw) ? raw : fallback;
+}
+
+function readShopExtras(formData: FormData) {
+  return {
+    lat: toOptionalCoordinate(formData.get("lat"), 90),
+    lng: toOptionalCoordinate(formData.get("lng"), 180),
+    openingTime: toTime(formData.get("openingTime"), "07:00"),
+    closingTime: toTime(formData.get("closingTime"), "21:00"),
+    contactPhone: String(formData.get("contactPhone") ?? "").trim(),
+  };
 }
 
 export async function verifyShopAction(formData: FormData) {
@@ -73,6 +98,7 @@ export async function createShopAction(formData: FormData) {
       startingPrice: toNumber(formData.get("startingPrice"), 0),
       loadCapacityKg: toNumber(formData.get("loadCapacityKg"), 8),
       commissionPercentage: toNumber(formData.get("commissionPercentage"), 10),
+      ...readShopExtras(formData),
     });
     revalidatePath("/admin/shops");
     revalidatePath("/customer");
@@ -93,6 +119,8 @@ export async function updateShopAction(formData: FormData) {
       startingPrice: toNumber(formData.get("startingPrice"), 0),
       loadCapacityKg: toNumber(formData.get("loadCapacityKg"), 8),
       commissionPercentage: toNumber(formData.get("commissionPercentage"), 10),
+      ...readShopExtras(formData),
+      isAcceptingOrders: formData.get("isAcceptingOrders") === "on",
     });
     revalidatePath("/admin/shops");
     revalidatePath("/customer");
@@ -250,5 +278,33 @@ export async function deleteHomeOfferAction(formData: FormData) {
     revalidatePath("/customer");
   } catch (error) {
     console.error("Error deleting home offer:", error);
+  }
+}
+
+export async function deleteReviewAction(formData: FormData) {
+  try {
+    await deleteReview(String(formData.get("reviewId") ?? ""));
+    revalidatePath("/admin/reviews");
+    revalidatePath("/customer");
+  } catch (error) {
+    console.error("Error deleting review:", error);
+  }
+}
+
+const PAYMENT_STATUSES = ["unpaid", "partially_paid", "paid", "refunded"] as const;
+
+export async function setOrderPaymentStatusAction(formData: FormData) {
+  const orderId = String(formData.get("orderId") ?? "");
+  const paymentStatus = String(formData.get("paymentStatus") ?? "");
+  if (!orderId || !PAYMENT_STATUSES.includes(paymentStatus as (typeof PAYMENT_STATUSES)[number])) return;
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase.from("orders").update({ payment_status: paymentStatus }).eq("id", orderId);
+    if (error) throw error;
+    await logOrderEvent(orderId, "payment_status_updated", { paymentStatus }, { notify: false });
+    revalidatePath("/admin/orders");
+  } catch (error) {
+    console.error("Error updating payment status:", error);
   }
 }

@@ -34,11 +34,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "Unable to load profile" }, { status: 500 });
   }
 
-  if (!profile || profile.role !== "admin") {
-    return Response.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  const payload = await request.json();
+  const payload = await request.json().catch(() => null);
   const parsed = simulateSchema.safeParse(payload);
 
   if (!parsed.success) {
@@ -46,6 +42,22 @@ export async function POST(request: Request) {
   }
 
   const { orderId, riderId, startLat, startLng, targetLat, targetLng } = parsed.data;
+
+  // Admins, or the owner of the shop that holds this order, may simulate.
+  let allowed = profile?.role === "admin";
+  if (!allowed && profile?.role === "shop_owner") {
+    const { data: order } = await supabase
+      .from("orders")
+      .select("id, laundry_shops!inner(owner_id)")
+      .eq("id", orderId)
+      .eq("laundry_shops.owner_id", user.id)
+      .maybeSingle();
+    allowed = Boolean(order);
+  }
+
+  if (!allowed) {
+    return Response.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const { data: current } = await supabase
     .from("rider_locations")

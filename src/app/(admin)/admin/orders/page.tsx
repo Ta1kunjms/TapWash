@@ -1,140 +1,120 @@
-import { createClient } from "@/lib/supabase/server";
+import { setOrderPaymentStatusAction } from "@/app/actions/admin";
+import { AdminCancelOrderButton } from "@/components/admin/admin-order-actions";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Select } from "@/components/ui/input";
+import { EmptyState, LinkTabs, OrderStatusPill, PageHeader } from "@/components/ui/kit";
+import { formatDateTimePH, formatOrderCode, formatPeso } from "@/lib/order-status";
+import { listAdminOrders } from "@/services/admin";
 
-export default async function AdminOrdersPage() {
-  const supabase = await createClient();
-  const { data: orders } = await supabase
-    .from("orders")
-    .select("id, customer_id, shop_id, status, total_price, payment_status, created_at")
-    .order("created_at", { ascending: false });
+export const dynamic = "force-dynamic";
 
-  const { data: profiles } = await supabase
-    .from("profiles")
-    .select("id, first_name, surname");
+const TABS = [
+  { key: "active", label: "Active" },
+  { key: "pending", label: "New" },
+  { key: "completed", label: "Completed" },
+  { key: "cancelled", label: "Cancelled" },
+  { key: "all", label: "All" },
+];
 
-  const { data: shops } = await supabase
-    .from("laundry_shops")
-    .select("id, shop_name");
+const PAYMENT_TONE = {
+  unpaid: "warning",
+  partially_paid: "warning",
+  paid: "success",
+  refunded: "neutral",
+} as const;
 
-  const customerMap = new Map(
-    (profiles ?? []).map((p) => [
-      p.id,
-      `${p.first_name} ${p.surname}`.trim() || "Unknown Customer",
-    ])
-  );
+export default async function AdminOrdersPage({ searchParams }: { searchParams: Promise<{ status?: string; q?: string }> }) {
+  const params = await searchParams;
+  const status = params.status ?? "active";
+  const query = (params.q ?? "").trim().toLowerCase();
+  const orders = await listAdminOrders({ status });
 
-  const shopMap = new Map((shops ?? []).map((s) => [s.id, s.shop_name]));
+  const filtered = query
+    ? orders.filter((order) =>
+        [formatOrderCode(order.id), order.id, order.customerName, order.shopName].some((value) =>
+          value.toLowerCase().includes(query),
+        ),
+      )
+    : orders;
 
-  const statusBadgeClass = (status: string) => {
-    switch (status) {
-      case "pending":
-        return "bg-yellow-100 text-yellow-800";
-      case "accepted":
-        return "bg-blue-100 text-blue-800";
-      case "picked_up":
-        return "bg-purple-100 text-purple-800";
-      case "washing":
-        return "bg-indigo-100 text-indigo-800";
-      case "drying":
-        return "bg-pink-100 text-pink-800";
-      case "ready":
-        return "bg-green-100 text-green-800";
-      case "out_for_delivery":
-        return "bg-orange-100 text-orange-800";
-      case "completed":
-        return "bg-emerald-100 text-emerald-800";
-      case "cancelled":
-        return "bg-red-100 text-red-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
-
-  const paymentStatusBadgeClass = (status: string) => {
-    switch (status) {
-      case "unpaid":
-        return "bg-red-100 text-red-800";
-      case "partially_paid":
-        return "bg-yellow-100 text-yellow-800";
-      case "paid":
-        return "bg-green-100 text-green-800";
-      case "refunded":
-        return "bg-blue-100 text-blue-800";
-      default:
-        return "bg-gray-100 text-gray-800";
-    }
-  };
+  const activeTab = TABS.some((tab) => tab.key === status) ? status : "all";
 
   return (
-    <main className="space-y-4">
-      <h1 className="text-2xl font-bold">Manage Orders</h1>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead className="bg-gray-50">
-            <tr>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Order ID
-              </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Customer
-              </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Shop
-              </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Status
-              </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Payment Status
-              </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Total Price
-              </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Created At
-              </th>
-            </tr>
-          </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
-            {(orders ?? []).map((order) => (
-              <tr key={order.id}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {order.id}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {customerMap.get(order.customer_id) ?? "Unknown"}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {shopMap.get(order.shop_id) ?? "Unknown"}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span
-                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${statusBadgeClass(
-                      order.status
-                    )}`}
-                  >
-                    {order.status}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap">
-                  <span
-                    className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${paymentStatusBadgeClass(
-                      order.payment_status
-                    )}`}
-                  >
-                    {order.payment_status}
-                  </span>
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  ₱{order.total_price.toFixed(2)}
-                </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                  {new Date(order.created_at).toLocaleString()}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </main>
+    <div className="space-y-4">
+      <PageHeader title="Orders" subtitle="Every order on the platform. Showing the latest 200 for each view." />
+
+      <LinkTabs
+        active={activeTab}
+        tabs={TABS.map((tab) => ({ ...tab, href: `/admin/orders?status=${tab.key}` }))}
+      />
+
+      <form className="flex gap-2" action="/admin/orders">
+        <input type="hidden" name="status" value={status} />
+        <input
+          name="q"
+          defaultValue={params.q ?? ""}
+          placeholder="Search by order code, customer or shop"
+          className="h-11 flex-1 rounded-2xl border border-ink-200 bg-white px-3 text-sm outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/15"
+        />
+        <Button type="submit" variant="secondary">Search</Button>
+      </form>
+
+      {filtered.length === 0 ? (
+        <EmptyState icon="list-check" title="No orders here" body={query ? "Try a different search." : "Orders in this view will show up here."} />
+      ) : (
+        <div className="space-y-2.5">
+          {filtered.map((order) => {
+            const canCancel = order.status === "pending" || order.status === "accepted";
+            return (
+              <Card key={order.id} className="p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-display text-base font-bold text-ink-900">{formatOrderCode(order.id)}</p>
+                      <OrderStatusPill status={order.status} />
+                      <Badge tone={PAYMENT_TONE[order.paymentStatus as keyof typeof PAYMENT_TONE] ?? "neutral"}>
+                        {order.paymentStatus.replace("_", " ")}
+                        {order.paymentMethod ? ` · ${order.paymentMethod.toUpperCase()}` : ""}
+                      </Badge>
+                    </div>
+                    <p className="mt-1 text-sm text-ink-600">
+                      {order.customerName} → {order.shopName}
+                    </p>
+                    <p className="text-xs text-ink-500">{formatDateTimePH(order.createdAt)}</p>
+                    {order.cancelReason ? <p className="mt-1 text-xs text-danger-700">Reason: {order.cancelReason}</p> : null}
+                  </div>
+                  <div className="text-right">
+                    <p className="font-display text-lg font-bold text-ink-900">{formatPeso(order.total)}</p>
+                    {order.finalWeightKg ? (
+                      <p className="text-xs text-ink-500">
+                        Weighed {order.finalWeightKg} kg · est. {formatPeso(order.estimatedTotal)}
+                      </p>
+                    ) : (
+                      <p className="text-xs text-ink-500">Estimate</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink-100 pt-3">
+                  <form action={setOrderPaymentStatusAction} className="flex items-center gap-2">
+                    <input type="hidden" name="orderId" value={order.id} />
+                    <Select name="paymentStatus" defaultValue={order.paymentStatus} className="h-9 w-40 text-xs" aria-label="Payment status">
+                      <option value="unpaid">Unpaid</option>
+                      <option value="partially_paid">Partially paid</option>
+                      <option value="paid">Paid</option>
+                      <option value="refunded">Refunded</option>
+                    </Select>
+                    <Button type="submit" size="sm" variant="secondary">Update payment</Button>
+                  </form>
+                  {canCancel ? <AdminCancelOrderButton orderId={order.id} /> : null}
+                </div>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }

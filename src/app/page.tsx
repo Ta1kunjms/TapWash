@@ -3,6 +3,9 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { roleToPath } from "@/lib/roles";
+import { createClient } from "@/lib/supabase/client";
+import type { UserRole } from "@/types/domain";
 import brandAsset from "../../Logo/Asset 16@300x.png";
 
 export default function Home() {
@@ -12,10 +15,29 @@ export default function Home() {
 
   useEffect(() => {
     const enterFrame = window.requestAnimationFrame(() => setEntered(true));
-    const fadeTimer = window.setTimeout(() => setFadeOut(true), 3300);
+    // Work out where to go while the logo animates, so returning users skip the login screen.
+    const destination = (async () => {
+      try {
+        const supabase = createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user) return "/login";
+        const { data: profile } = await supabase
+          .from("profiles")
+          .select("role")
+          .eq("id", user.id)
+          .maybeSingle<{ role: UserRole }>();
+        return profile ? roleToPath(profile.role) : "/login";
+      } catch {
+        return "/login";
+      }
+    })();
+
+    const fadeTimer = window.setTimeout(() => setFadeOut(true), 1600);
     const redirectTimer = window.setTimeout(() => {
-      router.replace("/login");
-    }, 4000);
+      destination.then((path) => router.replace(path));
+    }, 2100);
 
     return () => {
       window.cancelAnimationFrame(enterFrame);

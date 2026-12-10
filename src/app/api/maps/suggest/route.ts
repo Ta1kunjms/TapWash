@@ -1,4 +1,5 @@
 import { suggestAddresses } from "@/lib/geocoding";
+import { requireSignedInUser } from "@/lib/api-auth";
 import { z } from "zod";
 
 const suggestQuerySchema = z.object({
@@ -8,6 +9,9 @@ const suggestQuerySchema = z.object({
 });
 
 export async function GET(request: Request) {
+  const unauthorized = await requireSignedInUser();
+  if (unauthorized) return unauthorized;
+
   const url = new URL(request.url);
   const query = (url.searchParams.get("q") ?? "").trim();
   if (query.length < 3) {

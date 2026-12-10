@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { PushSubscribe } from "@/components/pwa/push-subscribe";
 import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { ToastProvider } from "@/components/ui/toast-provider";
 import "./globals.css";
@@ -69,7 +68,6 @@ export default function RootLayout({
         {children}
         <ToastProvider />
         <RegisterServiceWorker />
-        <PushSubscribe />
       </body>
     </html>
   );

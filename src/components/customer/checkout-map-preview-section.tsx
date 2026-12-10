@@ -22,12 +22,13 @@ export function CheckoutMapPreviewSection({
   routePath,
 }: Props) {
   return (
-    <section className="rounded-[1.2rem] border border-[#cfe3f2] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+    <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Map preview</p>
+          <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Map preview</p>
+          {shopName ? <p className="mt-0.5 text-[0.82rem] font-semibold text-ink-700">Your address → {shopName}</p> : null}
         </div>
-        <span className="shrink-0 rounded-full bg-[#eaf5ff] px-3 py-1 text-[0.72rem] font-black text-[#1f8fd6]">
+        <span className="shrink-0 rounded-full bg-primary-50 px-3 py-1 text-[0.72rem] font-black text-primary-400">
           {roadDistanceKm !== null ? `${roadDistanceKm.toFixed(1)} km` : "Pending"}
         </span>
       </div>
@@ -40,7 +41,7 @@ export function CheckoutMapPreviewSection({
             routePath={routePath}
           />
         ) : (
-          <div className="flex h-52 items-center justify-center rounded-2xl border border-[#d8e8f4] bg-[#f7fbff] px-4 text-center text-[0.82rem] font-semibold text-[#6d90aa]">
+          <div className="flex h-52 items-center justify-center rounded-2xl border border-ink-200 bg-ink-50 px-4 text-center text-[0.82rem] font-semibold text-ink-500">
             Set pickup address and wait for a quote to load the route map.
           </div>
         )}
@@ -52,7 +53,7 @@ export function CheckoutMapPreviewSection({
             href={`https://www.google.com/maps?q=${pickupLat},${pickupLng}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex text-[0.76rem] font-black text-[#2f8ecf] underline"
+            className="inline-flex text-[0.76rem] font-black text-primary-400 underline"
           >
             Open pickup in Maps
           </a>
@@ -63,7 +64,7 @@ export function CheckoutMapPreviewSection({
             href={`https://www.google.com/maps?q=${shopLat},${shopLng}`}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex text-[0.76rem] font-black text-[#2f8ecf] underline"
+            className="inline-flex text-[0.76rem] font-black text-primary-400 underline"
           >
             Open laundromat in Maps
           </a>

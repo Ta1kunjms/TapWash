@@ -14,7 +14,7 @@ const DeliveryLiveMapInner = dynamic(
   () => import("@/components/customer/delivery-live-map-inner").then((mod) => mod.DeliveryLiveMapInner),
   {
     ssr: false,
-    loading: () => <div className="h-52 w-full animate-pulse rounded-xl border border-[#d8e8f4] bg-slate-200" />,
+    loading: () => <div className="h-52 w-full animate-pulse rounded-xl border border-ink-200 bg-slate-200" />,
   },
 );
 

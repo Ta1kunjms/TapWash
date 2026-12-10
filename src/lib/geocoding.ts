@@ -210,21 +210,36 @@ export async function suggestAddresses(query: string, options?: SuggestAddressOp
 export async function geocodeAddress(address: string, countryCodes: string[] = ["ph"]): Promise<Coordinates | null> {
   const trimmed = address.trim();
   if (trimmed.length < 3) return null;
-  if (!ORS_API_KEY) {
-    throw new Error("ORS_API_KEY env variable is not set");
+
+  if (ORS_API_KEY) {
+    const endpoint =
+      `https://api.openrouteservice.org/geocode/search?api_key=${encodeURIComponent(ORS_API_KEY)}` +
+      `&text=${encodeURIComponent(trimmed)}&boundary.country=${encodeURIComponent(countryCodes.join(","))}&size=1`;
+    try {
+      const response = await fetchWithTimeout(endpoint);
+      if (response.ok) {
+        const data = (await response.json()) as OrsGeocodeResponse;
+        const coords = data.features?.[0]?.geometry?.coordinates;
+        if (coords && coords.length >= 2 && Number.isFinite(coords[0]) && Number.isFinite(coords[1])) {
+          return { lat: coords[1], lng: coords[0] };
+        }
+      }
+    } catch {
+      // Fall through to the free OpenStreetMap lookup below.
+    }
   }
-  // Compose ORS geocoding API URL
-  const endpoint = `https://api.openrouteservice.org/geocode/search?api_key=${ORS_API_KEY}&text=${encodeURIComponent(trimmed)}&boundary.country=${countryCodes.join(",")}&size=1`;
+
+  const params = new URLSearchParams({ q: trimmed, format: "jsonv2", limit: "1" });
+  const codes = normalizeCountryCodes(countryCodes);
+  if (codes) params.set("countrycodes", codes);
+
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-    const response = await fetch(endpoint, { signal: controller.signal });
-    clearTimeout(timeout);
+    const response = await fetchWithTimeout(`${NOMINATIM_BASE_URL}/search?${params.toString()}`);
     if (!response.ok) return null;
-    const data = await response.json();
-    if (!data.features || !data.features.length) return null;
-    const [lng, lat] = data.features[0].geometry.coordinates;
-    return { lat, lng };
+    const body = (await response.json()) as NominatimSearchItem[];
+    const lat = toNumber(body[0]?.lat);
+    const lng = toNumber(body[0]?.lon);
+    return lat === null || lng === null ? null : { lat, lng };
   } catch {
     return null;
   }

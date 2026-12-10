@@ -13,9 +13,9 @@ export default async function AdminVouchersPage() {
   const vouchers = await listVouchers();
 
   return (
-    <main className="space-y-6">
+    <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Voucher Management</h1>
+        <h1 className="font-display text-2xl font-bold text-ink-900">Voucher Management</h1>
         <p className="text-sm text-text-secondary">Create, update, activate, or delete promo vouchers.</p>
       </div>
 
@@ -26,7 +26,7 @@ export default async function AdminVouchersPage() {
           <Input required name="description" placeholder="Description" />
           <select
             name="discountType"
-            className="h-11 rounded-2xl border border-border-muted bg-white px-3 text-sm"
+            className="h-11 rounded-2xl border border-ink-200 bg-white px-3 text-sm"
             defaultValue="fixed"
           >
             <option value="fixed">fixed</option>
@@ -61,61 +61,61 @@ export default async function AdminVouchersPage() {
         </form>
       </Card>
 
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-[var(--radius-card)] border border-ink-200 bg-white shadow-soft">
         <table className="w-full text-left">
-          <thead className="bg-gray-50">
+          <thead className="bg-ink-50">
             <tr>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Code
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Description
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Discount Type
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Discount Value
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Min Order Amount
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Max Discount
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Active
               </th>
-              <th className="px-6 py-3 text-xs font-medium text-gray-500 uppercase tracking-wider">
+              <th className="px-6 py-3 text-xs font-medium text-ink-500 uppercase tracking-wider">
                 Actions
               </th>
             </tr>
           </thead>
-          <tbody className="bg-white divide-y divide-gray-200">
+          <tbody className="bg-white divide-y divide-ink-100">
             {vouchers.map((voucher) => (
               <tr key={voucher.id}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-ink-900">
                   <Input form={`update-voucher-${voucher.id}`} name="code" defaultValue={voucher.code} required />
                 </td>
-                <td className="px-6 py-4 text-sm text-gray-900">
+                <td className="px-6 py-4 text-sm text-ink-900">
                   <Input
                     form={`update-voucher-${voucher.id}`}
                     name="description"
                     defaultValue={voucher.description ?? ""}
                   />
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
                   <select
                     form={`update-voucher-${voucher.id}`}
                     name="discountType"
                     defaultValue={voucher.discount_type}
-                    className="h-11 rounded-2xl border border-border-muted bg-white px-3 text-sm"
+                    className="h-11 rounded-2xl border border-ink-200 bg-white px-3 text-sm"
                   >
                     <option value="fixed">fixed</option>
                     <option value="percent">percent</option>
                   </select>
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
                   <Input
                     form={`update-voucher-${voucher.id}`}
                     name="discountValue"
@@ -126,7 +126,7 @@ export default async function AdminVouchersPage() {
                     required
                   />
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
                   <Input
                     form={`update-voucher-${voucher.id}`}
                     name="minOrderAmount"
@@ -137,7 +137,7 @@ export default async function AdminVouchersPage() {
                     required
                   />
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-ink-900">
                   <Input
                     form={`update-voucher-${voucher.id}`}
                     name="maxDiscountAmount"
@@ -151,8 +151,8 @@ export default async function AdminVouchersPage() {
                   <span
                     className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
                       voucher.is_active
-                        ? "bg-green-100 text-green-800"
-                        : "bg-red-100 text-red-800"
+                        ? "bg-success-50 text-success-700"
+                        : "bg-danger-50 text-danger-700"
                     }`}
                   >
                     {voucher.is_active ? "Active" : "Inactive"}
@@ -185,7 +185,7 @@ export default async function AdminVouchersPage() {
 
                   <form action={deleteVoucherAction} className="inline">
                     <input type="hidden" name="voucherId" value={voucher.id} />
-                    <Button type="submit" variant="ghost" size="sm" className="text-red-600 hover:bg-red-50">
+                    <Button type="submit" variant="ghost" size="sm" className="text-danger-700 hover:bg-danger-50">
                       Delete
                     </Button>
                   </form>
@@ -195,6 +195,6 @@ export default async function AdminVouchersPage() {
           </tbody>
         </table>
       </div>
-    </main>
+    </div>
   );
 }

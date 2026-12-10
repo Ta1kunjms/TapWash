@@ -27,7 +27,7 @@ export function OrderStepper({ currentStep }: OrderStepperProps) {
                 <span
                   className={cn(
                     "mb-1 text-[0.9rem] font-bold leading-none",
-                    currentStep === step.key ? "text-[#2196f3]" : "text-[#b4bdc5]",
+                    currentStep === step.key ? "text-primary-500" : "text-ink-300",
                   )}
                 >
                   {step.label}
@@ -43,7 +43,7 @@ export function OrderStepper({ currentStep }: OrderStepperProps) {
                   key={"line-" + step.key}
                   className={cn(
                     "h-[3px] w-[96px] mx-2 align-middle self-center rounded-full transition-colors",
-                    index < currentIndex ? "bg-[#2196f3]" : "bg-[#d7dde2]",
+                    index < currentIndex ? "bg-primary-500" : "bg-ink-200",
                   )}
                   aria-hidden="true"
                 />
@@ -73,9 +73,9 @@ function StepPill({
 }) {
   const className = cn(
     "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition",
-    state === "current" && "border-[#2196f3] bg-[#2196f3] text-white shadow-[0_0_0_3px_rgba(33,150,243,0.22)]",
-    state === "done" && "border-[#2196f3] bg-[#2196f3] text-white",
-    state === "upcoming" && "border-[#d7dde2] bg-[#eceff2] text-[#9da8b1]",
+    state === "current" && "border-primary-500 bg-primary-500 text-white shadow-[0_0_0_3px_rgba(33,150,243,0.22)]",
+    state === "done" && "border-primary-500 bg-primary-500 text-white",
+    state === "upcoming" && "border-ink-200 bg-ink-100 text-ink-400",
   );
 
   if (href) {

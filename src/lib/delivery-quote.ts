@@ -84,6 +84,18 @@ export function estimateFeeAndEta(distanceKm: number) {
   };
 }
 
+/** Straight-line distance is multiplied by this to approximate road distance. */
+export const ROAD_FACTOR = 1.3;
+
+/**
+ * Delivery distance without a routing provider: shop -> pickup -> drop-off,
+ * straight line times ROAD_FACTOR. Mirrors public.enforce_order_pricing() in SQL.
+ */
+export function estimateRouteDistanceKm(shop: Coordinates, pickup: Coordinates, dropoff: Coordinates) {
+  const raw = haversineDistanceKm(shop, pickup) + haversineDistanceKm(pickup, dropoff);
+  return Number((raw * ROAD_FACTOR).toFixed(2));
+}
+
 interface ORSRouteResponse {
   features?: Array<{
     geometry?: {
@@ -180,6 +192,8 @@ export async function getDeliveryQuote(input: {
   pickupLng?: number;
   dropoffLat?: number;
   dropoffLng?: number;
+  shopLat?: number;
+  shopLng?: number;
 }) {
   if (!input.pickupAddress?.trim() || !input.dropoffAddress?.trim() || !input.shopLocation?.trim()) {
     throw new DeliveryQuoteError("INVALID_INPUT", "Pickup, drop-off, and shop addresses are required.");
@@ -192,34 +206,48 @@ export async function getDeliveryQuote(input: {
   ): Promise<Coordinates> => {
     const coordinates = await geocodeAddress(address, ["ph"]);
     if (coordinates) return coordinates;
-    throw new DeliveryQuoteError(fieldCode, `Unable to resolve ${fieldLabel}.`);
+    throw new DeliveryQuoteError(fieldCode, `We couldn't find the ${fieldLabel} on the map. Pick it from the suggestions or drop a pin.`);
   };
 
   const pickupFromInput = toCoordinate(input.pickupLat, input.pickupLng);
   const dropoffFromInput = toCoordinate(input.dropoffLat, input.dropoffLng);
+  const shopFromInput = toCoordinate(input.shopLat, input.shopLng);
 
   const [pickup, dropoff, shop] = await Promise.all([
     pickupFromInput ?? resolveRequiredAddress(input.pickupAddress, "UNRESOLVED_PICKUP", "pickup address"),
     dropoffFromInput ?? resolveRequiredAddress(input.dropoffAddress, "UNRESOLVED_DROPOFF", "drop-off address"),
-    resolveRequiredAddress(input.shopLocation, "UNRESOLVED_SHOP", "shop location"),
+    shopFromInput ?? resolveRequiredAddress(input.shopLocation, "UNRESOLVED_SHOP", "shop location"),
   ]);
 
   if (!isCoordinateInPhilippines(pickup) || !isCoordinateInPhilippines(dropoff) || !isCoordinateInPhilippines(shop)) {
     throw new DeliveryQuoteError("OUTSIDE_SERVICE_AREA", "Address is outside the current service area.");
   }
 
-  if (!ORS_API_KEY) {
-    throw new DeliveryQuoteError("MISSING_API_KEY", "Map configuration is incomplete. Please contact support.");
-  }
-
-  const fullRoute = await requestOrsRoute([
-    [shop.lng, shop.lat],
-    [pickup.lng, pickup.lat],
-    [dropoff.lng, dropoff.lat],
-  ]);
+  // Road routing is optional. Without ORS_API_KEY (or if it fails) we use straight-line distance.
+  const fullRoute = ORS_API_KEY
+    ? await requestOrsRoute([
+        [shop.lng, shop.lat],
+        [pickup.lng, pickup.lat],
+        [dropoff.lng, dropoff.lat],
+      ])
+    : null;
 
   if (!fullRoute) {
-    throw new DeliveryQuoteError("ROUTE_UNAVAILABLE", "Unable to calculate a route right now.");
+    const distanceKm = estimateRouteDistanceKm(shop, pickup, dropoff);
+    const quote = estimateFeeAndEta(distanceKm);
+    return {
+      pickup,
+      dropoff,
+      shop,
+      distanceKm,
+      fee: quote.fee,
+      etaMin: quote.etaMin,
+      etaMax: quote.etaMax,
+      routePath: [shop, pickup, dropoff],
+      shopToPickupPath: [shop, pickup],
+      shopToPickupDistanceKm: Number((haversineDistanceKm(shop, pickup) * ROAD_FACTOR).toFixed(2)),
+      routing: "estimated" as const,
+    };
   }
 
   const shopToPickupRoute = await requestOrsRoute([
@@ -238,7 +266,8 @@ export async function getDeliveryQuote(input: {
     etaMin: Math.max(25, Math.round(fullRoute.durationMin)),
     etaMax: Math.max(40, Math.round(fullRoute.durationMin + 18)),
     routePath: fullRoute.path,
+    shopToPickupPath: shopToPickupRoute?.path ?? [shop, pickup],
     shopToPickupDistanceKm: shopToPickupRoute?.distanceKm ?? null,
-    shopToPickupPath: shopToPickupRoute?.path ?? [],
+    routing: "road" as const,
   };
 }

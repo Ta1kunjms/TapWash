@@ -5,10 +5,12 @@ import {
   normalizePricingService,
   type PricingOptionGroup,
 } from "@/lib/pricing";
+import { estimateFeeAndEta, estimateRouteDistanceKm } from "@/lib/delivery-quote";
 import { createClient } from "@/lib/supabase/server";
 import { bookOrderSchema, updateOrderStatusSchema } from "@/lib/validators/order";
 import { applyVoucher, createMockPaymentIntent } from "@/services/checkout";
 import { logOrderEvent } from "@/services/notifications";
+import { sendOrderPush } from "@/services/push";
 import type { OrderStatus, UserRole } from "@/types/domain";
 
 type SelectedServiceRecord = {
@@ -42,11 +44,20 @@ export async function createOrder(input: unknown) {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role")
+    .select("role, first_name, surname, full_name")
     .eq("id", user.id)
-    .single<{ role: UserRole }>();
+    .single<{ role: UserRole; first_name: string | null; surname: string | null; full_name: string | null }>();
 
   if (profile?.role !== "customer") throw new Error("Unauthorized");
+
+  if (pickupTimestamp < Date.now() - 15 * 60 * 1000) {
+    throw new Error("Pickup time cannot be in the past");
+  }
+
+  const customerName =
+    [profile.first_name, profile.surname].filter((part) => part && part.trim()).join(" ").trim() ||
+    profile.full_name?.trim() ||
+    "Customer";
 
   const requestedSelections = parsed.serviceSelections.length > 0
     ? parsed.serviceSelections
@@ -70,12 +81,16 @@ export async function createOrder(input: unknown) {
 
   const { data: shop, error: shopError } = await supabase
     .from("laundry_shops")
-    .select("shop_name, load_capacity_kg")
+    .select("shop_name, load_capacity_kg, lat, lng, is_accepting_orders")
     .eq("id", parsed.shopId)
     .single();
 
   if (shopError || !shop) {
     throw new Error("Laundry shop not found");
+  }
+
+  if (shop.is_accepting_orders === false) {
+    throw new Error("This shop is not accepting orders right now");
   }
 
   const estimatedServices = requestedSelections.map((selection) => {
@@ -112,7 +127,26 @@ export async function createOrder(input: unknown) {
   const totalLoads = estimatedServices.reduce((sum, entry) => sum + entry.loads, 0);
   const allSelectedOptionIds = estimatedServices.flatMap((entry) => entry.estimate.selectedOptions.map((option) => option.id));
   const { promoCode, discount } = await applyVoucher(parsed.promoCode, subtotal);
-  const total = subtotal + parsed.deliveryFee + parsed.tipAmount - discount;
+  // The delivery fee is computed here, never taken from the browser.
+  // The database recomputes it again (public.enforce_order_pricing) as a second guard.
+  const canRoute =
+    typeof shop.lat === "number" &&
+    typeof shop.lng === "number" &&
+    typeof parsed.pickupLat === "number" &&
+    typeof parsed.pickupLng === "number" &&
+    typeof parsed.dropoffLat === "number" &&
+    typeof parsed.dropoffLng === "number";
+  const distanceKm = canRoute
+    ? estimateRouteDistanceKm(
+        { lat: shop.lat as number, lng: shop.lng as number },
+        { lat: parsed.pickupLat as number, lng: parsed.pickupLng as number },
+        { lat: parsed.dropoffLat as number, lng: parsed.dropoffLng as number },
+      )
+    : null;
+  const feeQuote = estimateFeeAndEta(distanceKm ?? 1);
+  const deliveryFee = feeQuote.fee;
+  const tipAmount = Math.min(1000, Math.max(0, parsed.tipAmount));
+  const total = Number((subtotal + deliveryFee + tipAmount - discount).toFixed(2));
   const paymentIntent = await createMockPaymentIntent(total, parsed.paymentMethod);
 
   const { data, error } = await supabase
@@ -130,6 +164,7 @@ export async function createOrder(input: unknown) {
         unitPrice: primarySelection.service.unit_price,
         loadCapacityKg: primarySelection.estimate.loadCapacityKg,
         shopName: shop.shop_name,
+        customerName,
         selectedOptions: primarySelection.estimate.selectedOptions.map((option) => ({
           id: option.id,
           name: option.name,
@@ -164,8 +199,8 @@ export async function createOrder(input: unknown) {
         loadCount: totalLoads,
         loadCapacityKg: primarySelection.estimate.loadCapacityKg,
         subtotal,
-        deliveryFee: parsed.deliveryFee,
-        tipAmount: parsed.tipAmount,
+        deliveryFee,
+        tipAmount,
         discountAmount: discount,
         total,
         items: estimatedServices.map((entry) => ({
@@ -179,7 +214,7 @@ export async function createOrder(input: unknown) {
         })),
       },
       total_price: total,
-      delivery_fee: parsed.deliveryFee,
+      delivery_fee: deliveryFee,
       discount_amount: discount,
       status: "pending",
       pickup_date: parsed.pickupDate,
@@ -193,10 +228,10 @@ export async function createOrder(input: unknown) {
       pickup_lng: parsed.pickupLng ?? null,
       dropoff_lat: parsed.dropoffLat ?? null,
       dropoff_lng: parsed.dropoffLng ?? null,
-      distance_km: parsed.distanceKm ?? null,
-      eta_minutes: parsed.etaMinutes ?? null,
+      distance_km: distanceKm,
+      eta_minutes: feeQuote.etaMax,
       promo_code: promoCode,
-      tip_amount: parsed.tipAmount,
+      tip_amount: tipAmount,
       payment_status: "unpaid",
       payment_method: parsed.paymentMethod,
       payment_reference: paymentIntent?.reference ?? null,
@@ -217,41 +252,139 @@ export async function createOrder(input: unknown) {
       loads: entry.loads,
       subtotal: entry.estimate.subtotal,
     })),
-    tipAmount: parsed.tipAmount,
+    tipAmount,
     contactPhone: parsed.contactPhone,
     paymentMethod: parsed.paymentMethod,
     paymentReference: paymentIntent?.reference ?? null,
+  }, { notify: false });
+  await sendOrderPush(data.id, "shop", {
+    title: "New TapWash order",
+    body: `${customerName} booked ${totalLoads} load${totalLoads === 1 ? "" : "s"} · ₱${total.toFixed(2)}`,
   });
   return data;
 }
 
-export async function updateOrderStatus(input: unknown) {
-  const parsed = updateOrderStatusSchema.parse(input);
+async function getOrderActor(orderId: string) {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) throw new Error("Unauthorized");
 
-  const { data: currentOrder, error: getError } = await supabase
+  const { data: order, error } = await supabase
     .from("orders")
-    .select("id, status")
-    .eq("id", parsed.orderId)
-    .single();
+    .select("id, status, customer_id, shop_id, total_price, weight_estimate, final_price, weight_confirmed_at, weight_approved_at, laundry_shops(owner_id)")
+    .eq("id", orderId)
+    .maybeSingle();
 
-  if (getError || !currentOrder) throw new Error("Order not found");
+  if (error || !order) throw new Error("Order not found");
 
-  const allowed = ORDER_TRANSITIONS[currentOrder.status as OrderStatus];
+  const shop = Array.isArray(order.laundry_shops) ? order.laundry_shops[0] : order.laundry_shops;
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle<{ role: UserRole }>();
+
+  return {
+    supabase,
+    user,
+    order,
+    isAdmin: profile?.role === "admin",
+    isShopOwner: shop?.owner_id === user.id,
+    isCustomer: order.customer_id === user.id,
+  };
+}
+
+export async function updateOrderStatus(input: unknown, options: { cancelReason?: string } = {}) {
+  const parsed = updateOrderStatusSchema.parse(input);
+  const { supabase, order, isAdmin, isShopOwner, isCustomer } = await getOrderActor(parsed.orderId);
+
+  const allowed = ORDER_TRANSITIONS[order.status as OrderStatus] ?? [];
   if (!allowed.includes(parsed.nextStatus as OrderStatus)) {
     throw new Error("Invalid order transition");
   }
 
-  const { error } = await supabase
+  const customerCancelling = isCustomer && parsed.nextStatus === "cancelled";
+  if (!isAdmin && !isShopOwner && !customerCancelling) {
+    throw new Error("You are not allowed to change this order");
+  }
+
+  const patch: { status: string; cancel_reason?: string | null } = { status: parsed.nextStatus };
+  if (parsed.nextStatus === "cancelled") {
+    patch.cancel_reason = options.cancelReason?.trim().slice(0, 200) || null;
+  }
+
+  const { error } = await supabase.from("orders").update(patch).eq("id", parsed.orderId);
+  if (error) throw error;
+
+  await logOrderEvent(
+    parsed.orderId,
+    "order_status_updated",
+    { from: order.status, to: parsed.nextStatus, reason: patch.cancel_reason ?? null },
+    { target: customerCancelling && !isShopOwner ? "shop" : "customer" },
+  );
+}
+
+/** Shop records the real weight after pickup. The database computes the final price. */
+export async function confirmOrderWeight(orderId: string, finalWeightKg: number) {
+  if (!Number.isFinite(finalWeightKg) || finalWeightKg <= 0 || finalWeightKg > 250) {
+    throw new Error("Enter a weight between 0.1 and 250 kg");
+  }
+
+  const { supabase, order, isAdmin, isShopOwner } = await getOrderActor(orderId);
+  if (!isAdmin && !isShopOwner) throw new Error("Only the shop can confirm the weight");
+  if (["pending", "completed", "cancelled"].includes(order.status)) {
+    throw new Error("Weight can be confirmed after the order is accepted");
+  }
+
+  const { data, error } = await supabase
     .from("orders")
-    .update({ status: parsed.nextStatus })
-    .eq("id", parsed.orderId);
+    .update({ final_weight_kg: Number(finalWeightKg.toFixed(2)) })
+    .eq("id", orderId)
+    .select("final_weight_kg, final_price")
+    .single();
 
   if (error) throw error;
-  await logOrderEvent(parsed.orderId, "order_status_updated", {
-    from: currentOrder.status,
-    to: parsed.nextStatus,
+
+  await logOrderEvent(orderId, "weight_confirmed", {
+    finalWeightKg: data.final_weight_kg,
+    finalPrice: data.final_price,
+    estimatedWeightKg: order.weight_estimate,
   });
+}
+
+export async function approveOrderWeight(orderId: string) {
+  const { supabase, order, isCustomer } = await getOrderActor(orderId);
+  if (!isCustomer) throw new Error("Only the customer can approve the weight");
+  if (!order.weight_confirmed_at || order.weight_approved_at) throw new Error("There is nothing to approve");
+
+  const { error } = await supabase
+    .from("orders")
+    .update({ weight_approved_at: new Date().toISOString() })
+    .eq("id", orderId);
+  if (error) throw error;
+
+  await logOrderEvent(orderId, "weight_approved", { finalPrice: order.final_price }, { target: "shop" });
+}
+
+export async function submitOrderReview(orderId: string, rating: number, comment: string) {
+  const safeRating = Math.round(rating);
+  if (safeRating < 1 || safeRating > 5) throw new Error("Choose 1 to 5 stars");
+
+  const { supabase, order, isCustomer } = await getOrderActor(orderId);
+  if (!isCustomer) throw new Error("Only the customer can review this order");
+  if (order.status !== "completed") throw new Error("You can review an order once it is completed");
+
+  const { error } = await supabase.from("reviews").upsert(
+    { order_id: orderId, rating: safeRating, comment: comment.trim().slice(0, 600) || null },
+    { onConflict: "order_id" },
+  );
+  if (error) throw error;
+
+  await logOrderEvent(orderId, "review_submitted", { rating: safeRating }, { notify: false });
+}
+
+export async function getOrderReview(orderId: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("reviews").select("rating, comment, created_at").eq("order_id", orderId).maybeSingle();
+  return data;
 }
 
 export async function getMyOrders() {
@@ -265,7 +398,7 @@ export async function getMyOrders() {
 
   const { data, error } = await supabase
     .from("orders")
-    .select("id, status, total_price, pickup_date, created_at, payment_method, payment_reference, promo_code, discount_amount, distance_km, eta_minutes, laundry_shops(shop_name)")
+    .select("id, status, total_price, final_price, pickup_date, created_at, payment_method, payment_reference, promo_code, discount_amount, distance_km, eta_minutes, laundry_shops(shop_name)")
     .eq("customer_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -287,7 +420,7 @@ export async function getMyOrderTrackingDetails(orderId: string) {
   const { data: order, error: orderError } = await supabase
     .from("orders")
     .select(
-      "id, customer_id, shop_id, service_id, status, pickup_date, delivery_date, total_price, payment_method, payment_reference, promo_code, discount_amount, tip_amount, delivery_fee, distance_km, eta_minutes, dropoff_address, pickup_address, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, created_at, laundry_shops(shop_name, location), services(name)",
+      "id, customer_id, shop_id, service_id, status, pickup_date, delivery_date, total_price, payment_method, payment_status, payment_reference, promo_code, discount_amount, tip_amount, delivery_fee, distance_km, eta_minutes, dropoff_address, pickup_address, pickup_lat, pickup_lng, dropoff_lat, dropoff_lng, created_at, weight_estimate, final_weight_kg, final_price, weight_confirmed_at, weight_approved_at, cancel_reason, service_snapshot, pricing_breakdown, laundry_shops(shop_name, location, contact_phone), services(name)",
     )
     .eq("id", orderId)
     .eq("customer_id", user.id)
@@ -362,6 +495,18 @@ export async function getMyOrderTrackingDetails(orderId: string) {
       dropoffLat: order.dropoff_lat,
       dropoffLng: order.dropoff_lng,
       createdAt: order.created_at,
+      paymentStatus: order.payment_status,
+      weightEstimate: Number(order.weight_estimate ?? 0),
+      finalWeightKg: order.final_weight_kg === null ? null : Number(order.final_weight_kg),
+      finalPrice: order.final_price === null ? null : Number(order.final_price),
+      weightConfirmedAt: order.weight_confirmed_at,
+      weightApprovedAt: order.weight_approved_at,
+      cancelReason: order.cancel_reason,
+      serviceSnapshot: order.service_snapshot as {
+        items?: Array<{ serviceId?: string; name?: string; loads?: number; weightKg?: number; subtotal?: number; selectedOptions?: Array<{ id?: string; name?: string }> }>;
+      } | null,
+      pricingBreakdown: order.pricing_breakdown as { subtotal?: number; deliveryFee?: number; tipAmount?: number; discountAmount?: number; total?: number } | null,
+      shopPhone: shop?.contact_phone ?? null,
       shopName: shop?.shop_name ?? "Laundry Shop",
       shopLocation: shop?.location ?? "",
       serviceName: service?.name ?? "Wash",

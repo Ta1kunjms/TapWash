@@ -144,7 +144,7 @@ export function ConfirmationTrackTransition({
   }
 
   return (
-    <main className="relative min-h-[82vh] overflow-hidden rounded-[1.6rem] border border-[#b9d4e8] bg-[#dceeff]">
+    <main className="relative min-h-[82vh] overflow-hidden rounded-[1.6rem] border border-ink-300 bg-primary-100">
       <section className="absolute inset-0 bg-[linear-gradient(180deg,rgba(181,214,239,0.7)_0%,rgba(158,201,233,0.82)_100%)]" aria-hidden="true" />
 
       <section
@@ -157,23 +157,23 @@ export function ConfirmationTrackTransition({
         }}
       />
 
-      <header className="relative z-10 flex items-center justify-between px-4 py-3 text-[#2f5878]">
+      <header className="relative z-10 flex items-center justify-between px-4 py-3 text-ink-600">
         <button
           type="button"
           onClick={() => router.back()}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/60 text-[#2f8ecf]"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/60 text-primary-400"
           aria-label="Back"
         >
           <FlaticonIcon name="angle-small-left" className="text-xl" />
         </button>
         <div className="text-center">
           <p className="text-sm font-black">Track Laundry</p>
-          <p className="text-xs font-semibold text-[#3f78a0]">{shopName}</p>
+          <p className="text-xs font-semibold text-ink-500">{shopName}</p>
         </div>
         <span className="h-9 w-9" aria-hidden="true" />
       </header>
 
-      <section className="absolute inset-0 z-20 flex items-center justify-center bg-[#10263d]/44 p-4">
+      <section className="absolute inset-0 z-20 flex items-center justify-center bg-ink-800/44 p-4">
         <article
           role="dialog"
           aria-modal="true"
@@ -181,14 +181,14 @@ export function ConfirmationTrackTransition({
           aria-describedby="request-confirmed-message"
           className="w-full max-w-[21rem] rounded-[1rem] bg-white p-5 text-center shadow-[0_24px_60px_rgba(7,35,58,0.35)] transition-all duration-300 ease-out"
         >
-          <div className="mx-auto -mt-14 mb-3 inline-flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#5ab947] bg-white text-[#1597dc] shadow-[0_8px_20px_rgba(11,77,121,0.2)]">
+          <div className="mx-auto -mt-14 mb-3 inline-flex h-20 w-20 items-center justify-center rounded-full border-4 border-[#5ab947] bg-white text-primary-400 shadow-[0_8px_20px_rgba(11,77,121,0.2)]">
             <FlaticonIcon name="shipping-fast" className="text-[2rem]" />
           </div>
 
-          <h1 id="request-confirmed-title" className="text-[1.2rem] font-black uppercase tracking-[0.03em] text-[#1489cd]">
+          <h1 id="request-confirmed-title" className="text-[1.2rem] font-black uppercase tracking-[0.03em] text-primary-400">
             REQUEST HAS BEEN CONFIRMED!
           </h1>
-          <p id="request-confirmed-message" className="mt-3 text-sm font-semibold text-[#72afd4]">
+          <p id="request-confirmed-message" className="mt-3 text-sm font-semibold text-primary-300">
             Your TapWash rider is on the way!
           </p>
 
@@ -198,7 +198,7 @@ export function ConfirmationTrackTransition({
               type="button"
               onClick={handleTrackLaundry}
               disabled={state === "redirecting"}
-              className="inline-flex h-11 w-full items-center justify-center rounded-full bg-[#3fa9ea] text-sm font-bold text-white transition hover:bg-[#2f99dc] disabled:cursor-not-allowed disabled:opacity-80"
+              className="inline-flex h-11 w-full items-center justify-center rounded-full bg-primary-400 text-sm font-bold text-white transition hover:bg-primary-400 disabled:cursor-not-allowed disabled:opacity-80"
             >
               {state === "redirecting" ? "Opening tracking..." : "Track Laundry"}
             </button>
@@ -211,7 +211,7 @@ export function ConfirmationTrackTransition({
               disabled={isCancelDisabled}
               className={cn(
                 "h-11 w-full rounded-full text-sm font-bold text-white transition",
-                isCancelDisabled ? "bg-[#d2d7dc] text-white/90" : "bg-[#f45a5a] hover:bg-[#ea4747]",
+                isCancelDisabled ? "bg-ink-200 text-white/90" : "bg-danger-500 hover:bg-danger-500",
               )}
             >
               {isCancelling ? "Cancelling..." : cancelLabel}

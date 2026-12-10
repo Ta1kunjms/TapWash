@@ -35,7 +35,7 @@ type FeedItem = {
   eta_max: number | null;
   distance_km: number | null;
   service_names: string[];
-  status: "open" | "low_capacity" | "closing_soon" | "closed";
+  status: "open" | "paused" | "closing_soon" | "closed";
   status_label: string;
   social_proof: string;
   trust_badges: string[];
@@ -390,7 +390,7 @@ function getDisplayBadgeClass(trustBadges: string[], promoBadge: string | null):
     return "rounded-full bg-background-app px-2 py-0.5 text-[10px] font-semibold text-text-secondary";
   }
   if (text === promoBadge) {
-    return "rounded-full bg-[#fff4dd] px-2 py-0.5 text-[10px] font-semibold text-[#b97200]";
+    return "rounded-full bg-warning-50 px-2 py-0.5 text-[10px] font-semibold text-[#b97200]";
   }
   return "rounded-full bg-background-app px-2 py-0.5 text-[10px] font-semibold text-text-secondary";
 }
@@ -402,10 +402,10 @@ function parseSort(value: string | null, fallback: SortMode): SortMode {
 }
 
 function statusBadgeClass(status: FeedItem["status"]): string {
-  if (status === "open") return "rounded-full bg-[#ddf5e9] px-2 py-0.5 text-[10px] font-bold text-[#177245]";
-  if (status === "closing_soon") return "rounded-full bg-[#fff2ce] px-2 py-0.5 text-[10px] font-bold text-[#af7a03]";
-  if (status === "low_capacity") return "rounded-full bg-[#ffe8d6] px-2 py-0.5 text-[10px] font-bold text-[#bf5b09]";
-  return "rounded-full bg-[#f1f1f1] px-2 py-0.5 text-[10px] font-bold text-[#555]";
+  if (status === "open") return "rounded-full bg-success-50 px-2 py-0.5 text-[10px] font-bold text-success-700";
+  if (status === "closing_soon") return "rounded-full bg-warning-100 px-2 py-0.5 text-[10px] font-bold text-[#af7a03]";
+  if (status === "paused") return "rounded-full bg-danger-100 px-2 py-0.5 text-[10px] font-bold text-warning-700";
+  return "rounded-full bg-ink-100 px-2 py-0.5 text-[10px] font-bold text-[#555]";
 }
 
 function FeedSkeletonCard() {

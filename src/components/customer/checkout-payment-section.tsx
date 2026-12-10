@@ -79,7 +79,7 @@ export function CheckoutPaymentSection({
     if (method === "card") {
       return (
         <span className="relative inline-flex h-7 w-10 items-center justify-center">
-          <span className="absolute left-1.5 h-4 w-4 rounded-full bg-[#f15a5a] opacity-90" />
+          <span className="absolute left-1.5 h-4 w-4 rounded-full bg-danger-500 opacity-90" />
           <span className="absolute right-1.5 h-4 w-4 rounded-full bg-[#f5b740] opacity-90" />
         </span>
       );
@@ -87,33 +87,33 @@ export function CheckoutPaymentSection({
 
     if (method === "gcash") {
       return (
-        <span className="inline-flex h-7 w-10 items-center justify-center rounded-full bg-[#eaf2ff] text-[0.66rem] font-black text-[#2f8ecf]">
+        <span className="inline-flex h-7 w-10 items-center justify-center rounded-full bg-primary-50 text-[0.66rem] font-black text-primary-400">
           PP
         </span>
       );
     }
 
     return (
-      <span className="inline-flex h-7 w-10 items-center justify-center rounded-full bg-[#f2f6fa] text-[0.64rem] font-black text-[#5f7891]">
+      <span className="inline-flex h-7 w-10 items-center justify-center rounded-full bg-ink-50 text-[0.64rem] font-black text-ink-500">
         COD
       </span>
     );
   };
 
   return (
-    <section className="rounded-[1.2rem] border border-[#d5e3ee] bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+    <section className="rounded-[1.2rem] border border-ink-200 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
       <div className="mb-3">
-        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Payment</p>
-        <h2 className="mt-1 text-lg font-black text-[#2c4f74]">Select payment method</h2>
-        <p className="mt-1 text-[0.78rem] font-semibold text-[#6d90aa]">Choose how you want to pay for this order.</p>
+        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Payment</p>
+        <h2 className="mt-1 text-lg font-black text-primary-900">Select payment method</h2>
+        <p className="mt-1 text-[0.78rem] font-semibold text-ink-500">Choose how you want to pay for this order.</p>
       </div>
 
       {hasSavedPreferences ? (
-        <div className="rounded-[1rem] border border-[#d8e5ef] bg-white p-2.5" role="radiogroup" aria-label="Saved payment methods">
+        <div className="rounded-[1rem] border border-ink-200 bg-white p-2.5" role="radiogroup" aria-label="Saved payment methods">
           <div className="mb-2 flex items-center justify-end">
             <Link
               href="/customer/settings/payment"
-              className="text-[0.72rem] font-black text-[#2f8ecf] underline-offset-2 hover:underline"
+              className="text-[0.72rem] font-black text-primary-400 underline-offset-2 hover:underline"
             >
               See all
             </Link>
@@ -125,7 +125,7 @@ export function CheckoutPaymentSection({
               const label = preference.displayLabel?.trim() || formatPaymentMethodLabel(preference.method);
 
               return (
-                <div key={preference.id} className={index > 0 ? "border-t border-[#e3edf4]" : ""}>
+                <div key={preference.id} className={index > 0 ? "border-t border-ink-200" : ""}>
                   <button
                     type="button"
                     role="radio"
@@ -136,17 +136,17 @@ export function CheckoutPaymentSection({
                     }}
                     className={cn(
                       "flex w-full items-center gap-3 px-2.5 py-2.5 pr-4 text-left transition",
-                      isSelected ? "bg-[#edf7ff]" : "bg-white hover:bg-[#f8fbfe]",
+                      isSelected ? "bg-primary-50" : "bg-white hover:bg-ink-50",
                     )}
                   >
                     {renderSavedBadge(preference.method)}
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[0.82rem] font-black text-[#2f5878]">{label}</span>
+                      <span className="block truncate text-[0.82rem] font-black text-ink-600">{label}</span>
                     </span>
                     <span
                       className={cn(
                         "mr-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition",
-                        isSelected ? "border-[#2f8ecf] bg-[#2f8ecf]" : "border-[#bfd3e3] bg-white",
+                        isSelected ? "border-primary-400 bg-primary-400" : "border-ink-300 bg-white",
                       )}
                     >
                       {isSelected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
@@ -160,7 +160,7 @@ export function CheckoutPaymentSection({
           <div className="mt-2">
             <Link
               href="/customer/settings/payment"
-              className="inline-flex w-full items-center justify-center rounded-full border border-[#dbe8f2] bg-[#f6fafc] px-3 py-2 text-[0.78rem] font-black text-[#4f6f88] transition hover:border-[#bdd3e4]"
+              className="inline-flex w-full items-center justify-center rounded-full border border-ink-200 bg-ink-50 px-3 py-2 text-[0.78rem] font-black text-ink-500 transition hover:border-ink-300"
             >
               + Add Payment Method
             </Link>
@@ -171,12 +171,12 @@ export function CheckoutPaymentSection({
       {!hasSavedPreferences ? (
         <fieldset>
           <legend className="sr-only">Payment method</legend>
-          <div className="overflow-hidden rounded-[0.95rem] border border-[#d8e5ef]" role="radiogroup" aria-label="Payment method">
+          <div className="overflow-hidden rounded-[0.95rem] border border-ink-200" role="radiogroup" aria-label="Payment method">
             {PAYMENT_METHOD_OPTIONS.map((option, index) => {
               const isSelected = paymentMethod === option.value;
 
               return (
-                <label key={option.value} className={cn("block", index > 0 ? "border-t border-[#e3edf4]" : "")}>
+                <label key={option.value} className={cn("block", index > 0 ? "border-t border-ink-200" : "")}>
                   <input
                     type="radio"
                     name="paymentMethodSelection"
@@ -189,19 +189,19 @@ export function CheckoutPaymentSection({
                   <span
                     className={cn(
                       "flex cursor-pointer items-center gap-3 px-2.5 py-2.5 pr-4 text-left transition",
-                      isSelected ? "bg-[#edf7ff]" : "bg-white hover:bg-[#f8fbfe]",
+                      isSelected ? "bg-primary-50" : "bg-white hover:bg-ink-50",
                     )}
                   >
-                    <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-white px-2 text-[0.64rem] font-black text-[#2f5878]">
+                    <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-white px-2 text-[0.64rem] font-black text-ink-600">
                       {option.badge}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[0.82rem] font-black text-[#2f5878]">{option.label}</span>
+                      <span className="block truncate text-[0.82rem] font-black text-ink-600">{option.label}</span>
                     </span>
                     <span
                       className={cn(
                         "mr-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition",
-                        isSelected ? "border-[#2f8ecf] bg-[#2f8ecf]" : "border-[#bfd3e3] bg-white",
+                        isSelected ? "border-primary-400 bg-primary-400" : "border-ink-300 bg-white",
                       )}
                     >
                       {isSelected ? <span className="h-2.5 w-2.5 rounded-full bg-white" /> : null}
@@ -215,9 +215,9 @@ export function CheckoutPaymentSection({
       ) : null}
 
       {!hasSavedPreferences ? (
-        <div className="mt-2 rounded-[0.8rem] border border-[#d9e9f5] bg-[#f7fbff] px-3 py-2">
-          <p className="text-[0.74rem] font-semibold text-[#557a99]">
-            <span className="font-black text-[#2f5878]">{formatPaymentMethodLabel(paymentMethod)}: </span>
+        <div className="mt-2 rounded-[0.8rem] border border-ink-200 bg-ink-50 px-3 py-2">
+          <p className="text-[0.74rem] font-semibold text-ink-500">
+            <span className="font-black text-ink-600">{formatPaymentMethodLabel(paymentMethod)}: </span>
             {formatPaymentMethodHint(paymentMethod, normalizedContactPhone)}
           </p>
         </div>

@@ -168,15 +168,15 @@ export function BookingForm({
         <div className="relative flex items-center justify-center">
           <Link
             href={menuHref}
-            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-[#0081c9] transition hover:bg-white/40"
+            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-primary-600 transition hover:bg-white/40"
             aria-label="Go back to menu"
           >
             <FlaticonIcon name="angle-small-left" className="text-2xl" />
           </Link>
 
           <div className="min-w-0 px-12 text-center">
-            <h1 className="text-[1.25rem] font-black leading-[0.92] text-[#233f6e]">Bucket</h1>
-            <p className="mt-1 truncate text-[1rem] font-bold text-[#1f93d8]">{selectedShop?.shop_name ?? "Laundry Shop"}</p>
+            <h1 className="text-[1.25rem] font-black leading-[0.92] text-primary-800">Bucket</h1>
+            <p className="mt-1 truncate text-[1rem] font-bold text-primary-400">{selectedShop?.shop_name ?? "Laundry Shop"}</p>
           </div>
         </div>
 
@@ -185,13 +185,13 @@ export function BookingForm({
         </div>
       </section>
 
-      <section className="rounded-[1.6rem] border border-[#c8dbea] bg-white/92 p-4 shadow-[0_10px_24px_rgba(92,128,160,0.15)]">
+      <section className="rounded-[1.6rem] border border-ink-300 bg-white/92 p-4 shadow-[0_10px_24px_rgba(92,128,160,0.15)]">
         {/* User-inputted weight field */}
         <div className="mb-4">
-          <label htmlFor="user-weight-input" className="block text-sm font-bold text-[#217ebf] mb-1">
+          <label htmlFor="user-weight-input" className="block text-sm font-bold text-primary-600 mb-1">
             Enter laundry weight (kg)
           </label>
-          <p className="mb-1 text-xs font-semibold text-[#6ba5cb]">
+          <p className="mb-1 text-xs font-semibold text-ink-400">
             Shop machine capacity: about {Number(selectedShop?.load_capacity_kg ?? 8).toFixed(0)} kg per load
           </p>
           <input
@@ -200,12 +200,12 @@ export function BookingForm({
             min="0"
             step="0.1"
             inputMode="decimal"
-            className="w-full rounded-lg border border-[#c7d9e8] px-3 py-2 text-base text-[#217ebf] focus:outline-none focus:ring-2 focus:ring-[#43a9eb]"
+            className="w-full rounded-lg border border-ink-300 px-3 py-2 text-base text-primary-600 focus:outline-none focus:ring-2 focus:ring-primary-400"
             placeholder="0"
             value={userWeight}
             onChange={(e) => setUserWeight(e.target.value)}
           />
-          <p className="mt-1 text-xs text-[#8bb8d6]">Used for a more accurate subtotal preview before checkout, based on the shop capacity above.</p>
+          <p className="mt-1 text-xs text-ink-400">Used for a more accurate subtotal preview before checkout, based on the shop capacity above.</p>
         </div>
         <div className="space-y-1">
           {services.map((service, index) => {
@@ -223,11 +223,11 @@ export function BookingForm({
                     }}
                     className="flex min-w-0 flex-1 items-center text-left"
                   >
-                    <span className={cn("text-[1rem] font-bold leading-tight text-[#1d8bd3]", isSelected && "text-[#137cc1]")}>{service.name}</span>
+                    <span className={cn("text-[1rem] font-bold leading-tight text-primary-400", isSelected && "text-primary-600")}>{service.name}</span>
                   </button>
 
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="min-w-[4.75rem] text-right text-[0.72rem] font-bold text-[#9ec6e3]">{formatCurrency(displayPrice)}</span>
+                    <span className="min-w-[4.75rem] text-right text-[0.72rem] font-bold text-primary-200">{formatCurrency(displayPrice)}</span>
                     <div className="flex items-center gap-1.5">
                       <CircleAdjustButton
                         label={`Decrease ${service.name}`}
@@ -242,7 +242,7 @@ export function BookingForm({
                       >
                         -
                       </CircleAdjustButton>
-                      <span className="min-w-[2.5rem] text-center text-sm font-bold text-[#77accc]">{displayLoads}</span>
+                      <span className="min-w-[2.5rem] text-center text-sm font-bold text-ink-400">{displayLoads}</span>
                       <CircleAdjustButton
                         label={`Increase ${service.name}`}
                         tone="primary"
@@ -260,7 +260,7 @@ export function BookingForm({
                   </div>
                 </div>
 
-                {index < services.length - 1 ? <div className="h-px bg-[#dbe7f1]" /> : null}
+                {index < services.length - 1 ? <div className="h-px bg-ink-200" /> : null}
               </div>
             );
           })}
@@ -290,27 +290,27 @@ export function BookingForm({
                   className={cn(
                     "w-full rounded-[1.15rem] border px-4 py-3.5 text-left shadow-[0_8px_18px_rgba(92,128,160,0.12)] transition",
                     isSelected
-                      ? "border-[#3d9ae0] bg-[#edf7ff] ring-2 ring-[#9fd1f2]/70"
-                      : "border-[#c7d9e8] bg-white hover:border-[#9fcae8]",
-                    !selectedServiceId && "cursor-not-allowed opacity-60 hover:border-[#c7d9e8]",
+                      ? "border-primary-400 bg-primary-50 ring-2 ring-primary-200/70"
+                      : "border-ink-300 bg-white hover:border-primary-200",
+                    !selectedServiceId && "cursor-not-allowed opacity-60 hover:border-ink-300",
                   )}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <div className="flex items-center gap-2">
-                        <p className="text-[0.98rem] font-black text-[#2f8ecf]">{service.label}</p>
+                        <p className="text-[0.98rem] font-black text-primary-400">{service.label}</p>
                         {isSelected ? (
-                          <span className="rounded-full bg-[#2f8ecf] px-2 py-0.5 text-[0.64rem] font-black uppercase tracking-[0.12em] text-white">
+                          <span className="rounded-full bg-primary-400 px-2 py-0.5 text-[0.64rem] font-black uppercase tracking-[0.12em] text-white">
                             Selected
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-0.5 text-[0.92rem] font-semibold text-[#5fa8dd]">
+                      <p className="mt-0.5 text-[0.92rem] font-semibold text-primary-400">
                         {selectedServiceId ? service.description : "Choose a service above to apply this load count"}
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className={cn("text-[0.78rem] font-bold", isSelected ? "text-[#2f8ecf]" : "text-[#b6cee2]")}>
+                      <p className={cn("text-[0.78rem] font-bold", isSelected ? "text-primary-400" : "text-ink-300")}>
                         {selectedServiceId ? formatCurrency(service.total) : "--"}
                       </p>
                     </div>
@@ -323,10 +323,10 @@ export function BookingForm({
       ) : null}
 
       {selectedServiceOptionGroups.length > 0 ? (
-        <section className="rounded-[1.25rem] border border-[#bfd7e8] bg-white p-4 shadow-[0_10px_22px_rgba(92,128,160,0.14)]">
+        <section className="rounded-[1.25rem] border border-ink-300 bg-white p-4 shadow-[0_10px_22px_rgba(92,128,160,0.14)]">
           <div className="mb-3">
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.18em] text-[#7aaed3]">Care preferences</p>
-            <h2 className="mt-1 text-[1.02rem] font-black text-[#2c4f74]">{selectedService?.name}: detergent, fabcon, add-ons</h2>
+            <p className="text-[0.72rem] font-black uppercase tracking-[0.18em] text-ink-400">Care preferences</p>
+            <h2 className="mt-1 text-[1.02rem] font-black text-primary-900">{selectedService?.name}: detergent, fabcon, add-ons</h2>
           </div>
 
           <div className="space-y-3">
@@ -335,10 +335,10 @@ export function BookingForm({
               const selectedSet = new Set(normalizedSelectedOptionIds);
 
               return (
-                <div key={group.id} className="rounded-[0.95rem] border border-[#d8e8f4] bg-[linear-gradient(180deg,#f8fcff_0%,#eef7ff_100%)] p-3">
+                <div key={group.id} className="rounded-[0.95rem] border border-ink-200 bg-[linear-gradient(180deg,#f8fcff_0%,#eef7ff_100%)] p-3">
                   <div className="mb-2 flex items-center justify-between gap-3">
-                    <p className="text-[0.84rem] font-black text-[#2f5878]">{group.name}</p>
-                    <span className="rounded-full bg-white px-2 py-0.5 text-[0.62rem] font-black text-[#1f8fd6]">
+                    <p className="text-[0.84rem] font-black text-ink-600">{group.name}</p>
+                    <span className="rounded-full bg-white px-2 py-0.5 text-[0.62rem] font-black text-primary-400">
                       {group.selection_type === "single" ? "PICK 1" : "PICK MANY"}
                     </span>
                   </div>
@@ -366,16 +366,16 @@ export function BookingForm({
                           className={cn(
                             "w-full rounded-[0.85rem] border px-3 py-2 text-left transition",
                             isSelected
-                              ? "border-[#2196f3] bg-[#eaf6ff]"
-                              : "border-[#d7e8f7] bg-white hover:border-[#9fcae8]",
+                              ? "border-primary-500 bg-primary-50"
+                              : "border-primary-100 bg-white hover:border-primary-200",
                           )}
                         >
                           <div className="flex items-start justify-between gap-3">
                             <div>
-                              <p className="text-sm font-bold text-[#255375]">{option.name}</p>
-                              {option.description ? <p className="mt-0.5 text-xs text-[#6d90aa]">{option.description}</p> : null}
+                              <p className="text-sm font-bold text-ink-700">{option.name}</p>
+                              {option.description ? <p className="mt-0.5 text-xs text-ink-500">{option.description}</p> : null}
                             </div>
-                            <span className={cn("text-xs font-black", isSelected ? "text-[#0f7fd0]" : "text-[#7aaed3]")}>
+                            <span className={cn("text-xs font-black", isSelected ? "text-primary-600" : "text-ink-400")}>
                               {formatOptionPriceDelta(option)}
                             </span>
                           </div>
@@ -392,16 +392,16 @@ export function BookingForm({
 
       {/* Pro upsell card moved to checkout page */}
 
-      <section className="rounded-[1.1rem] border border-[#c7d9e8] bg-white px-4 py-3.5 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
+      <section className="rounded-[1.1rem] border border-ink-300 bg-white px-4 py-3.5 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
         <div className="mb-3 flex items-center justify-between gap-3">
           <div>
-            <p className="text-[0.74rem] font-black uppercase tracking-[0.16em] text-[#7aaed3]">Selection</p>
-            <h2 className="mt-1 text-[0.98rem] font-black text-[#2f8ecf]">Review your booking bucket</h2>
+            <p className="text-[0.74rem] font-black uppercase tracking-[0.16em] text-ink-400">Selection</p>
+            <h2 className="mt-1 text-[0.98rem] font-black text-primary-400">Review your booking bucket</h2>
           </div>
-          <span className="rounded-full bg-[#edf7ff] px-3 py-1 text-[0.72rem] font-black text-[#1f8fd6]">{totalLoads} {totalLoads === 1 ? "load" : "loads"}</span>
+          <span className="rounded-full bg-primary-50 px-3 py-1 text-[0.72rem] font-black text-primary-400">{totalLoads} {totalLoads === 1 ? "load" : "loads"}</span>
         </div>
 
-        <p className="mb-3 inline-flex items-center gap-1 rounded-full bg-[#edf7ff] px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-[#1f8fd6]">
+        <p className="mb-3 inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-primary-400">
           <FlaticonIcon name="badge-check" className="text-[0.72rem]" />
           Final total confirmed at checkout
         </p>
@@ -411,20 +411,20 @@ export function BookingForm({
             {selectedServiceSummaries.map((service) => (
               <div key={service.id} className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[0.9rem] font-black text-[#2f8ecf]">{service.name}</p>
-                  <p className="mt-1 text-[0.72rem] font-semibold text-[#69aedd]">{service.loads} {service.loads === 1 ? "load" : "loads"}</p>
+                  <p className="text-[0.9rem] font-black text-primary-400">{service.name}</p>
+                  <p className="mt-1 text-[0.72rem] font-semibold text-primary-300">{service.loads} {service.loads === 1 ? "load" : "loads"}</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-[0.78rem] font-bold text-[#9fc6e1]">{formatCurrency(service.subtotal)}</p>
+                  <p className="text-[0.78rem] font-bold text-primary-200">{formatCurrency(service.subtotal)}</p>
                 </div>
               </div>
             ))}
-            <div className="flex items-center justify-between border-t border-[#dbe7f1] pt-2">
-              <p className="text-[0.98rem] font-black text-[#2f8ecf]">Subtotal</p>
-              <p className="text-[0.86rem] font-bold text-[#43a9eb]">{formatCurrency(subtotal)}</p>
+            <div className="flex items-center justify-between border-t border-ink-200 pt-2">
+              <p className="text-[0.98rem] font-black text-primary-400">Subtotal</p>
+              <p className="text-[0.86rem] font-bold text-primary-400">{formatCurrency(subtotal)}</p>
             </div>
             {selectedService ? (
-              <div className="text-[0.72rem] font-semibold text-[#9ec6e3]">
+              <div className="text-[0.72rem] font-semibold text-primary-200">
                 <p>Active service: {selectedService.name}</p>
                 <p className="mt-1">Rate: {formatCurrency(selectedService.unit_price ?? 0)}</p>
                 <p className="mt-1">Machine load: about {loadCapacityKg.toFixed(0)} kg</p>
@@ -435,17 +435,17 @@ export function BookingForm({
         ) : (
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[0.98rem] font-black text-[#2f8ecf]">Subtotal</p>
-              <p className="mt-1 text-[0.72rem] font-semibold text-[#69aedd]">No services selected yet</p>
+              <p className="text-[0.98rem] font-black text-primary-400">Subtotal</p>
+              <p className="mt-1 text-[0.72rem] font-semibold text-primary-300">No services selected yet</p>
             </div>
             <div className="text-right">
-              <p className="text-[0.78rem] font-bold text-[#9fc6e1]">{formatCurrency(0)}</p>
+              <p className="text-[0.78rem] font-bold text-primary-200">{formatCurrency(0)}</p>
             </div>
           </div>
         )}
 
         {selectedService?.service_option_groups?.length ? (
-          <p className="mt-3 text-[0.76rem] font-semibold text-[#69aedd]">
+          <p className="mt-3 text-[0.76rem] font-semibold text-primary-300">
             Custom care available at checkout: {selectedService.service_option_groups.map((group) => group.name).join(", ")}
           </p>
         ) : null}
@@ -455,16 +455,16 @@ export function BookingForm({
 
       {/* Floating subtotal + checkout button container */}
       <div className="fixed left-0 right-0 bottom-0 z-30 pointer-events-none">
-        <div className="pointer-events-auto w-full bg-gradient-to-b from-[#eaf5ff] to-[#d6eafd] shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8] pt-4 pb-3 flex flex-col items-stretch">
+        <div className="pointer-events-auto w-full bg-gradient-to-b from-primary-50 to-primary-100 shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8] pt-4 pb-3 flex flex-col items-stretch">
           <div className="flex items-center justify-between mb-3 px-4">
-            <span className="text-[1.08rem] font-bold text-[#217ebf]">Subtotal <span className="font-normal text-[#8bb8d6]"></span></span>
-            <span className="text-[1.08rem] font-bold text-[#43a9eb]">{formatCurrency(subtotal)}</span>
+            <span className="text-[1.08rem] font-bold text-primary-600">Subtotal <span className="font-normal text-ink-400"></span></span>
+            <span className="text-[1.08rem] font-bold text-primary-400">{formatCurrency(subtotal)}</span>
           </div>
           <Link
             href={checkoutHref}
             aria-disabled={!canCheckout}
             className={cn(
-              "mx-4 flex h-12 items-center justify-center rounded-full bg-[#43a9eb] px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-[#389fdf]",
+              "mx-4 flex h-12 items-center justify-center rounded-full bg-primary-400 px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-primary-400",
               !canCheckout && "pointer-events-none opacity-70",
             )}
           >
@@ -496,8 +496,8 @@ function CircleAdjustButton({
       }}
       className={cn(
         "flex h-5 w-5 items-center justify-center rounded-full text-sm font-bold leading-none",
-        tone === "primary" && "bg-[#3fa9f0] text-white",
-        tone === "muted" && "bg-[#cfecff] text-[#3fa9f0]",
+        tone === "primary" && "bg-primary-400 text-white",
+        tone === "muted" && "bg-primary-100 text-primary-400",
       )}
       aria-label={label}
     >
