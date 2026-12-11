@@ -1,16 +1,13 @@
 "use client";
 
-import { FavoriteToggleButton } from "@/components/customer/favorite-toggle-button";
+import { ShopCard, ShopCardSkeleton } from "@/components/customer/shop-card";
+
 import { ServiceAreaMap } from "@/components/customer/service-area-map";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { FlaticonIcon } from "@/components/ui/flaticon-icon";
 import { EmptyState } from "@/components/ui/kit";
-import { Skeleton } from "@/components/ui/skeleton";
 import { useRecentViews } from "@/hooks/use-recent-views";
 import { cn } from "@/lib/utils";
-import Image from "next/image";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -307,7 +304,7 @@ export function ShopExplorer({ userLat, userLng, favoriteShopIds }: Props) {
       ) : loading ? (
         <div className="space-y-3">
           {[0, 1, 2].map((index) => (
-            <Skeleton key={index} className="h-28 w-full rounded-[var(--radius-card)]" />
+            <ShopCardSkeleton key={index} />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -320,7 +317,7 @@ export function ShopExplorer({ userLat, userLng, favoriteShopIds }: Props) {
         <ul className="space-y-3">
           {items.map((shop) => (
             <li key={shop.id}>
-              <ShopRow shop={shop} isFavorite={favoriteSet.has(shop.id)} onOpen={() => addRecentView({ id: shop.id, name: shop.shop_name })} />
+              <ShopCard shop={shop} isFavorite={favoriteSet.has(shop.id)} onOpen={() => addRecentView({ id: shop.id, name: shop.shop_name })} />
             </li>
           ))}
         </ul>
@@ -351,52 +348,5 @@ function Chip({ active, onClick, icon, children }: { active: boolean; onClick: (
       {icon ? <FlaticonIcon name={icon} className="text-[11px]" /> : null}
       {children}
     </button>
-  );
-}
-
-function ShopRow({ shop, isFavorite, onOpen }: { shop: FeedItem; isFavorite: boolean; onOpen: () => void }) {
-  const statusTone = shop.status === "open" ? "success" : shop.status === "closing_soon" ? "warning" : "neutral";
-  return (
-    <article className="relative flex gap-3 rounded-[var(--radius-card)] border border-ink-200 bg-white p-3 shadow-soft">
-      <Link href={`/customer/shops/${shop.id}`} onClick={onOpen} className="tw-focus absolute inset-0 rounded-[var(--radius-card)]" aria-label={`Open ${shop.shop_name}`} />
-      <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-primary-50">
-        <Image
-          src={shop.cover_image_url?.trim() || "/tapwash-logo.png"}
-          alt=""
-          fill
-          sizes="96px"
-          className={shop.cover_image_url ? "object-cover" : "object-contain p-4"}
-        />
-        {shop.promo_badge ? (
-          <span className="absolute left-1 top-1">
-            <Badge tone="dark">{shop.promo_badge}</Badge>
-          </span>
-        ) : null}
-      </div>
-      <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="font-display truncate text-base font-bold text-ink-900">{shop.shop_name}</h3>
-          <div className="relative z-10 -mr-1 -mt-1">
-            <FavoriteToggleButton shopId={shop.id} initialIsFavorite={isFavorite} variant="icon" />
-          </div>
-        </div>
-        <p className="truncate text-xs text-ink-500">
-          {shop.location}
-          {shop.distance_km !== null ? ` · ${shop.distance_km} km` : ""}
-        </p>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5">
-          <Badge tone={statusTone}>{shop.status_label}</Badge>
-          {shop.total_reviews ? (
-            <Badge tone="warning">★ {(shop.rating_avg ?? 0).toFixed(1)} ({shop.total_reviews})</Badge>
-          ) : (
-            <Badge tone="brand">New</Badge>
-          )}
-          {shop.eta_min && shop.eta_max ? <Badge>{shop.eta_min}–{shop.eta_max} min</Badge> : null}
-        </div>
-        <p className="mt-2 text-xs text-ink-500">
-          From <span className="font-display text-sm font-bold text-primary-600">₱{shop.starting_price.toFixed(0)}</span>
-        </p>
-      </div>
-    </article>
   );
 }

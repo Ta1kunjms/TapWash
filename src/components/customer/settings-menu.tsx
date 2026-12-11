@@ -29,6 +29,19 @@ type Props = {
   };
 };
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  tl: "Tagalog",
+  ceb: "Cebuano (Bisaya)",
+  ar: "Arabic",
+  hi: "Hindi",
+  ur: "Urdu",
+  bn: "Bangla",
+  fa: "Persian",
+  ne: "Nepali",
+  si: "Sinhala",
+};
+
 export function SettingsMenu({ fullName, email, username, avatarKey, preferredLanguage, defaultPaymentLabel, labels }: Props) {
   const [open, setOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
@@ -70,7 +83,7 @@ export function SettingsMenu({ fullName, email, username, avatarKey, preferredLa
         <div className="space-y-3">
           <SettingsLink href="/customer/settings/profile" label={labels.editProfile} icon="person" />
           <SettingsLink href="/customer/settings/payment" label={labels.paymentMethod} subtitle={defaultPaymentLabel} icon="wallet" />
-          <SettingsLink href="/customer/settings/language" label={labels.language} subtitle={preferredLanguage.toUpperCase()} icon="language" />
+          <SettingsLink href="/customer/settings/language" label={labels.language} subtitle={LANGUAGE_NAMES[preferredLanguage] ?? preferredLanguage.toUpperCase()} icon="language" />
           <SettingsLink href="/customer/settings/help" label={labels.helpCenter} icon="help" />
           <NotificationToggle />
 

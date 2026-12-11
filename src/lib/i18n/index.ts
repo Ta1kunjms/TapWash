@@ -258,9 +258,10 @@ const AUTH_DICTIONARY: Record<SupportedLanguage, AuthDictionary> = {
 const CUSTOMER_EN: CustomerDictionary = {
   navigation: {
     home: "Home",
-    favorites: "Favorites",
-    requests: "Requests",
-    settings: "Settings",
+    favorites: "Saved",
+    requests: "Orders",
+    settings: "Account",
+    explore: "Explore",
   },
   home: {
     specialOffersTitle: "Special Offers",
@@ -318,13 +319,13 @@ const CUSTOMER_EN: CustomerDictionary = {
     supportNotePrefix: "Support note:",
   },
   requests: {
-    searchPlaceholder: "Find requests...",
+    searchPlaceholder: "Search your orders…",
     active: "Active",
     completed: "Completed",
     cancelled: "Cancelled",
     bookingConfirmed: "Booking confirmed. You can now track live updates here.",
     emptyStateBody: "Your past and pending requests will appear here once booked.",
-    bookLaundry: "Book Laundry",
+    bookLaundry: "Book a wash",
     laundryShopFallback: "Laundry Shop",
     refPrefix: "Ref:",
     justBooked: "Just booked",
@@ -375,9 +376,10 @@ const CUSTOMER_TL: CustomerDictionary = {
   ...CUSTOMER_EN,
   navigation: {
     home: "Home",
-    favorites: "Mga Paborito",
-    requests: "Requests",
-    settings: "Settings",
+    favorites: "Naka-save",
+    requests: "Mga Order",
+    settings: "Account",
+    explore: "Hanapin",
   },
   home: {
     ...CUSTOMER_EN.home,

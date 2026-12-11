@@ -16,6 +16,10 @@ type FavoriteShopRow = {
   eta_max: number | null;
   lat: number | null;
   lng: number | null;
+  cover_image_url: string | null;
+  opening_time: string | null;
+  closing_time: string | null;
+  is_accepting_orders: boolean | null;
 };
 
 export async function listFavoriteShopIds(): Promise<string[]> {
@@ -84,7 +88,7 @@ export async function getFavoriteShops(input?: {
   let query = supabase
     .from("customer_favorites")
     .select(
-      "shop_id, laundry_shops(id, shop_name, description, location, starting_price, load_capacity_kg, rating_avg, total_reviews, promo_badge, eta_min, eta_max, lat, lng)",
+      "shop_id, laundry_shops(id, shop_name, description, location, starting_price, load_capacity_kg, rating_avg, total_reviews, promo_badge, eta_min, eta_max, lat, lng, cover_image_url, opening_time, closing_time, is_accepting_orders)",
     )
     .eq("customer_id", user.id)
     .order("created_at", { ascending: false });

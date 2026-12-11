@@ -1,12 +1,9 @@
-import { FeaturedLaundromatCarousel } from "@/components/customer/featured-laundromats-carousel";
 import { HomeGreetingMascotRotator } from "@/components/customer/home-greeting-mascot-rotator";
-import { HomeLaundromatFeed } from "@/components/customer/home-laundromat-feed";
 import { HomeOfferCard } from "@/components/customer/home-offer-card";
 import { MobileTopBar } from "@/components/customer/mobile-chrome";
-import { ServiceAreaMap } from "@/components/customer/service-area-map";
 import { buttonStyles } from "@/components/ui/button";
 import { FlaticonIcon } from "@/components/ui/flaticon-icon";
-import { Notice, OrderStatusPill } from "@/components/ui/kit";
+import { EmptyState, Notice, OrderStatusPill } from "@/components/ui/kit";
 import { haversineDistanceKm } from "@/lib/delivery-quote";
 import { getHomeGreeting } from "@/lib/home-greetings";
 import { formatOrderCode } from "@/lib/order-status";
@@ -16,7 +13,9 @@ import { getCustomerOrderInsights, getWashMilestone } from "@/services/customer-
 import { listFavoriteShopIds } from "@/services/favorites";
 import { getActiveHomeOffers } from "@/services/home-offers";
 import { getUnreadNotificationCount } from "@/services/notifications";
-import { getShopRecentReviewerAvatars, getVerifiedShopsWithServices } from "@/services/shops";
+import { getVerifiedShopsWithServices } from "@/services/shops";
+import { ShopCard } from "@/components/customer/shop-card";
+import { getShopOpenStatus } from "@/lib/shop-hours";
 import Link from "next/link";
 
 export default async function CustomerHomePage({
@@ -61,21 +60,9 @@ export default async function CustomerHomePage({
     })
     .slice(0, 5);
 
-  const featured = await Promise.all(
-    nearest.map(async (shop) => ({
-      ...shop,
-      cover_image_url: shop.cover_image_url ?? undefined,
-      recentReviewerAvatars: await getShopRecentReviewerAvatars(shop.id, 3),
-    })),
-  );
-
   const greetingMessage = getHomeGreeting(firstName);
   const hasPhoneOnProfile = Boolean(profile?.phone?.trim());
   const milestone = getWashMilestone(insights.completedCount);
-  const mapShops = featured
-    .filter((shop) => typeof shop.lat === "number" && typeof shop.lng === "number")
-    .map((shop) => ({ id: shop.id, shop_name: shop.shop_name, lat: shop.lat as number, lng: shop.lng as number }));
-
   return (
     <main className="space-y-6">
       <MobileTopBar
@@ -137,9 +124,9 @@ export default async function CustomerHomePage({
       <section className="grid grid-cols-4 gap-2" aria-label="Quick actions">
         <QuickAction href="/customer/shops" icon="search" label="Book a wash" primary />
         <QuickAction
-          href={insights.reorder?.href ?? "/customer/shops"}
-          icon="refresh"
-          label={insights.reorder ? "Reorder" : "Explore"}
+          href={insights.reorder?.href ?? "/customer/shops?view=map"}
+          icon={insights.reorder ? "refresh" : "map-marker"}
+          label={insights.reorder ? "Reorder" : "Map"}
         />
         <QuickAction href="/customer/favorites" icon="heart" label="Saved" />
         <QuickAction href="/customer/requests" icon="receipt" label="Orders" />
@@ -201,35 +188,26 @@ export default async function CustomerHomePage({
       ) : null}
 
       <section className="space-y-3">
-        <SectionTitle title={hasUserLocation ? "Nearest to you" : "Featured laundromats"} href="/customer/shops" />
-        <FeaturedLaundromatCarousel featured={featured} favoriteSet={favoriteSet} />
+        <SectionTitle title={hasUserLocation ? "Nearest to you" : "Top rated near you"} href="/customer/shops" />
+        {nearest.length === 0 ? (
+          <EmptyState icon="shop" title="No laundromats yet" body="Verified shops in your area will show up here." />
+        ) : (
+          <ul className="space-y-3">
+            {nearest.map((shop) => {
+              const open = getShopOpenStatus(shop);
+              return (
+                <li key={shop.id}>
+                  <ShopCard shop={{ ...shop, status: open.status, status_label: open.label }} isFavorite={favoriteSet.has(shop.id)} />
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <Link href="/customer/shops" className={buttonStyles({ variant: "secondary", block: true })}>
+          See all laundromats
+          <FlaticonIcon name="angle-small-right" className="rtl-flip" />
+        </Link>
       </section>
-
-      <section className="space-y-3">
-        <SectionTitle title="Service map" href="/customer/shops?view=map" linkLabel="Open map" />
-        <div className="overflow-hidden rounded-[var(--radius-card)] border border-ink-200 bg-white shadow-soft">
-          {mapShops.length > 0 ? (
-            <ServiceAreaMap shops={mapShops} userLocation={hasUserLocation ? { lat: userLat, lng: userLng } : undefined} />
-          ) : (
-            <div className="flex h-40 items-end justify-between bg-[linear-gradient(135deg,rgba(30,136,229,0.14)_0%,rgba(30,136,229,0.06)_55%,rgba(255,255,255,0.95)_100%)] p-4">
-              <div>
-                <p className="text-sm font-semibold text-ink-800">Nearby coverage area</p>
-                <p className="text-xs text-ink-500">No mappable laundromats available yet.</p>
-              </div>
-              <Link href="/customer/shops" className={buttonStyles({ size: "sm" })}>
-                Explore shops
-              </Link>
-            </div>
-          )}
-        </div>
-      </section>
-
-      <HomeLaundromatFeed
-        initialQuery={q}
-        userLat={hasUserLocation ? userLat : null}
-        userLng={hasUserLocation ? userLng : null}
-        favoriteShopIds={favoriteShopIds}
-      />
     </main>
   );
 }

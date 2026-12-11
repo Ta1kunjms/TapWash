@@ -42,7 +42,7 @@ function SearchClearButton() {
     <button
       type="button"
       onClick={handleClear}
-      className="flex h-8 w-8 items-center justify-center rounded-full bg-blue-100 text-blue-400 transition hover:bg-blue-200 focus:bg-blue-200 focus:outline-none"
+      className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-50 text-primary-500 transition hover:bg-primary-100 focus:bg-primary-100 focus:outline-none"
       aria-label="Clear search"
     >
       <svg
@@ -145,7 +145,7 @@ export function MobileTopBar({
                 className="h-9 w-full bg-transparent text-sm text-text-primary outline-none placeholder:text-primary-500/70"
                 onFocus={() => setIsSearchFocused(true)}
               />
-              <SearchClearButton />
+              {searchValue ? <SearchClearButton /> : null}
             </div>
           </form>
 

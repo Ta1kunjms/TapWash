@@ -3,7 +3,6 @@
 import { AddressAutocomplete } from "@/components/customer/address-autocomplete";
 import { CheckoutMapPreviewSection } from "@/components/customer/checkout-map-preview-section";
 import { CheckoutPaymentSection } from "@/components/customer/checkout-payment-section";
-import { OrderStepper } from "@/components/customer/order-stepper";
 import { Button } from "@/components/ui/button";
 import { FlaticonIcon } from "@/components/ui/flaticon-icon";
 import {
@@ -131,7 +130,7 @@ export function CheckoutForm({
   const [deliveryInstructions, setDeliveryInstructions] = useState(() => initialDraft?.deliveryInstructions ?? "");
   const [riderNotes, setRiderNotes] = useState(() => initialDraft?.riderNotes ?? "");
   const [deliveryFee, setDeliveryFee] = useState<number>(49);
-  const [tipAmount, setTipAmount] = useState<number>(() => initialDraft?.tipAmount ?? 20);
+  const [tipAmount, setTipAmount] = useState<number>(() => initialDraft?.tipAmount ?? 0);
   const [customTip, setCustomTip] = useState(() => initialDraft?.customTip ?? "");
   const [distanceKm, setDistanceKm] = useState<number | null>(null);
   const [etaMin, setEtaMin] = useState<number | null>(null);
@@ -160,7 +159,7 @@ export function CheckoutForm({
     () => initialDraft?.useSameDropoff ?? true,
   );
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
-  const [scheduleMode, setScheduleMode] = useState<"pickup" | "delivery" | null>("pickup");
+  const [scheduleMode, setScheduleMode] = useState<"pickup" | "delivery" | null>(null);
   const [promoDiscount, setPromoDiscount] = useState<number>(0);
   const [appliedPromoCode, setAppliedPromoCode] = useState<string | null>(() => {
     const fromDraft = initialDraft?.promoCode?.trim().toUpperCase();
@@ -242,9 +241,7 @@ export function CheckoutForm({
   const hasQuoteError = Boolean(canRequestQuote && quoteErrorSignature === quoteSignature && !hasRouteQuote);
   const isQuoteLoading = Boolean(canRequestQuote && !hasRouteQuote && !hasQuoteError);
 
-  const optionsTotal = Number(bucketEstimates.reduce((sum, entry) => sum + entry.estimate.optionsTotal, 0).toFixed(2));
   const subtotal = Number(bucketEstimates.reduce((sum, entry) => sum + entry.estimate.subtotal, 0).toFixed(2));
-  const totalLoads = bucketEstimates.reduce((sum, entry) => sum + entry.loads, 0);
   const totalWeight = Number(bucketEstimates.reduce((sum, entry) => sum + entry.weightKg, 0).toFixed(1));
   const totalBeforeDiscount = Number((subtotal + deliveryFee + tipAmount).toFixed(2));
   const total = Number(Math.max(0, totalBeforeDiscount - promoDiscount).toFixed(2));
@@ -264,6 +261,18 @@ export function CheckoutForm({
       deliveryDate &&
       hasRouteQuote,
   );
+
+  const checkoutBlocker = !pickupAddress.trim() || !pickupAddressValid
+    ? "Add your pickup address"
+    : !useSameDropoff && (!dropoffAddress.trim() || !dropoffAddressValid)
+      ? "Add the return address"
+      : !normalizedContactPhone
+        ? "Add your mobile number"
+        : isQuoteLoading
+          ? "Calculating delivery fee…"
+          : hasQuoteError
+            ? "Delivery fee unavailable — retry above"
+            : null;
 
   const handleSubmit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -705,10 +714,11 @@ export function CheckoutForm({
 
   if (!selectedShop || bucketEstimates.length === 0 || !selectedService) {
     return (
-      <section className="rounded-[1.4rem] border border-ink-300 bg-white/92 p-4 text-center shadow-[0_10px_24px_rgba(92,128,160,0.15)]">
-        <p className="text-sm font-semibold text-ink-500">Select a service from the booking page before proceeding to checkout.</p>
-        <Link href={bookingHref} className="mt-3 inline-flex rounded-full bg-primary-500 px-4 py-2 text-sm font-bold text-white">
-          Back to booking
+      <section className="rounded-[var(--radius-card)] border border-ink-200 bg-white p-6 text-center shadow-soft">
+        <p className="font-display text-lg font-bold text-ink-900">Your basket is empty</p>
+        <p className="mt-1 text-sm text-ink-500">Pick a laundromat and add a service to continue.</p>
+        <Link href={bookingHref} className="mt-4 inline-flex rounded-full bg-primary-500 px-5 py-2.5 text-sm font-bold text-white">
+          Browse laundromats
         </Link>
       </section>
     );
@@ -716,275 +726,118 @@ export function CheckoutForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-3 pb-44">
-      <section className="-mx-4 rounded-b-[2rem] bg-[linear-gradient(180deg,#ddecfb_0%,#cce4fa_100%)] px-4 pb-5 pt-3 shadow-[0_12px_28px_rgba(90,140,184,0.18)]">
-        <div className="relative flex items-center justify-center">
-          <Link
-            href={bookingHref}
-            className="absolute left-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-primary-600 transition hover:bg-white/40"
-            aria-label="Go back to booking"
-          >
-            <FlaticonIcon name="angle-small-left" className="text-2xl" />
+      <header className="flex items-center gap-3 pt-1">
+        <Link
+          href={bookingHref}
+          className="tw-focus inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-primary-600 shadow-sm"
+          aria-label="Back to the menu"
+        >
+          <FlaticonIcon name="angle-small-left" className="rtl-flip text-xl" />
+        </Link>
+        <div className="min-w-0">
+          <h1 className="font-display text-2xl font-bold text-ink-900">Checkout</h1>
+          <p className="truncate text-sm text-ink-500">{selectedShop.shop_name}</p>
+        </div>
+      </header>
+
+      <CheckoutCard
+        step={1}
+        title="Your order"
+        action={
+          <Link href={bookingHref} className="tw-focus rounded-full bg-primary-50 px-3 py-1 text-xs font-bold text-primary-700">
+            Edit
           </Link>
+        }
+      >
+        <ul className="divide-y divide-ink-100">
+          {bucketEstimates.map((entry) => {
+            return (
+              <li key={entry.serviceId} className="flex items-start justify-between gap-3 py-2">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-ink-900">
+                    {entry.loads}× {entry.service.name}
+                  </p>
+                  <p className="truncate text-xs text-ink-500">
+                    {entry.estimate.selectedOptions.map((option) => option.name).join(" · ") || "Standard care"}
+                  </p>
+                </div>
+                <span className="shrink-0 text-sm font-bold text-ink-900">{formatCurrency(entry.estimate.subtotal)}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 flex items-start gap-1.5 rounded-xl bg-primary-50 px-3 py-2 text-xs text-primary-800">
+          <FlaticonIcon name="scale" className="mt-0.5" />
+          About {totalWeight.toFixed(0)} kg. The shop weighs your laundry at pickup and you approve the final price before washing.
+        </p>
+      </CheckoutCard>
 
-          <div className="min-w-0 px-12 text-center">
-            <h1 className="text-[1.25rem] font-black leading-[0.92] text-primary-800">Checkout</h1>
-            <p className="mt-1 truncate text-[1rem] font-bold text-primary-400">{selectedShop.shop_name}</p>
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <OrderStepper currentStep={2} />
-        </div>
-      </section>
-
-      <CheckoutMapPreviewSection
-        shopName={selectedShop.shop_name}
-        roadDistanceKm={shopToPickupDistanceKm ?? customerShopDistanceKm}
-        pickupLat={pickupLat}
-        pickupLng={pickupLng}
-        shopLat={shopLat}
-        shopLng={shopLng}
-        routePath={shopToPickupPath}
-      />
-
-      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Service summary</p>
-        <div className="mt-2 flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h2 className="truncate text-[1rem] font-black text-ink-600">{selectedService.name}</h2>
-            <p className="truncate text-[0.8rem] font-semibold text-ink-500">{selectedShop.shop_name}</p>
-          </div>
-          <span className="shrink-0 rounded-full bg-primary-50 px-3 py-1 text-[0.72rem] font-black text-primary-400">
-            {totalLoads > 0 ? `${totalLoads} load${totalLoads > 1 ? "s" : ""}` : "1 load"}
-          </span>
-        </div>
-        {totalWeight > 0 ? <p className="mt-2 text-[0.76rem] font-semibold text-ink-500">Estimated {totalWeight.toFixed(1)} kg</p> : null}
-      </section>
-
-      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Schedule</p>
-
-        <div className="mt-3 space-y-3">
-          <button
-            type="button"
-            onClick={() => setScheduleMode((current) => (current === "pickup" ? null : "pickup"))}
-            className={cn(
-              "flex w-full items-center justify-between rounded-[0.95rem] px-4 py-2.5 text-left transition",
-              scheduleMode === "pickup"
-                ? "bg-primary-400 text-white shadow-[0_8px_20px_rgba(33,126,191,0.26)]"
-                : "border border-primary-100 bg-ink-50 text-ink-600 hover:border-primary-200",
-            )}
-          >
-            <span className="text-[1.05rem] font-black">Pickup: {formatScheduleDateTime(pickupDate)}</span>
-            <FlaticonIcon
-              name="angle-small-down"
-              className={cn("text-lg transition-transform", scheduleMode === "pickup" ? "rotate-180" : "")}
-            />
-          </button>
-
-          {scheduleMode === "pickup" ? (
-            <>
-              <div className="rounded-[1.2rem] border border-primary-100 bg-ink-50 p-3">
-                <ScheduleCalendarPanel
-                  key={`${scheduleMode}-${scheduleDateValue}`}
-                  value={scheduleDateValue}
-                  minimumDateTime={scheduleMinimumDateTime}
-                  onChange={handleScheduleDateChange}
-                />
-              </div>
-
-              <div className="rounded-[1.2rem] border border-primary-100 bg-white p-3">
-                <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-ink-500">Time</p>
-                <p className="mt-1 text-[0.8rem] font-semibold text-ink-500">Choose a time slot for the selected date.</p>
-                <ScheduleTimePanel
-                  dateValue={scheduleDateValue}
-                  value={scheduleTimeValue}
-                  minimumDateTime={scheduleMinimumDateTime}
-                  onChange={handleScheduleTimeChange}
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={() => setScheduleMode("delivery")}
-                className="w-full rounded-[0.95rem] border border-primary-200 bg-primary-50 px-4 py-2 text-[0.82rem] font-black text-primary-400"
-              >
-                Done with pickup, continue to delivery
-              </button>
-            </>
-          ) : null}
-
-          <button
-            type="button"
-            onClick={() => setScheduleMode((current) => (current === "delivery" ? null : "delivery"))}
-            className={cn(
-              "flex w-full items-center justify-between rounded-[0.95rem] px-4 py-2.5 text-left transition",
-              scheduleMode === "delivery"
-                ? "bg-primary-400 text-white shadow-[0_8px_20px_rgba(33,126,191,0.26)]"
-                : "border border-primary-100 bg-ink-50 text-ink-600 hover:border-primary-200",
-            )}
-          >
-            <span className="text-[1.05rem] font-black">Delivery: {formatScheduleDateTime(deliveryDate)}</span>
-            <FlaticonIcon
-              name="angle-small-down"
-              className={cn("text-lg transition-transform", scheduleMode === "delivery" ? "rotate-180" : "")}
-            />
-          </button>
-
-          {scheduleMode === "delivery" ? (
-            <>
-              <div className="rounded-[1.2rem] border border-primary-100 bg-ink-50 p-3">
-                <ScheduleCalendarPanel
-                  key={`${scheduleMode}-${scheduleDateValue}`}
-                  value={scheduleDateValue}
-                  minimumDateTime={scheduleMinimumDateTime}
-                  onChange={handleScheduleDateChange}
-                />
-              </div>
-
-              <div className="rounded-[1.2rem] border border-primary-100 bg-white p-3">
-                <p className="text-[0.72rem] font-black uppercase tracking-[0.12em] text-ink-500">Time</p>
-                <p className="mt-1 text-[0.8rem] font-semibold text-ink-500">Choose a time slot for the selected date.</p>
-                <ScheduleTimePanel
-                  dateValue={scheduleDateValue}
-                  value={scheduleTimeValue}
-                  minimumDateTime={scheduleMinimumDateTime}
-                  onChange={handleScheduleTimeChange}
-                />
-              </div>
-            </>
-          ) : null}
-        </div>
-      </section>
-
-      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <div className="mb-3 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Location</p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setAddressMenuOpen((current) => !current)}
-            className="rounded-full bg-primary-50 px-3 py-1 text-[0.74rem] font-black text-primary-400"
-          >
-            {addressMenuOpen ? "Done" : "Change"}
-          </button>
-        </div>
-
-        <div className="mb-2 flex items-center gap-2">
-          <span
-            className={cn(
-              "rounded-full px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em]",
-              useSameDropoff
-                ? "bg-primary-50 text-primary-400"
-                : "bg-success-50 text-success-700",
-            )}
-          >
-            {useSameDropoff ? "Same pickup and delivery" : "Different pickup and delivery"}
-          </span>
-        </div>
-
-        <div className="mb-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              setUseSameDropoff(true);
-              setDropoffAddress(pickupAddress);
-              setDropoffLat(pickupLat);
-              setDropoffLng(pickupLng);
-              setDropoffAddressValid(pickupAddressValid);
-            }}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-[0.72rem] font-black uppercase tracking-[0.08em] transition",
-              useSameDropoff
-                ? "border-primary-400 bg-primary-400 text-white"
-                : "border-primary-100 bg-white text-ink-500 hover:border-primary-200",
-            )}
-          >
-            Same address
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setUseSameDropoff(false);
-              if (dropoffAddress.trim().length === 0) {
-                setDropoffAddress("");
-                setDropoffLat(null);
-                setDropoffLng(null);
-                setDropoffAddressValid(false);
-              }
-            }}
-            className={cn(
-              "rounded-full border px-3 py-1.5 text-[0.72rem] font-black uppercase tracking-[0.08em] transition",
-              !useSameDropoff
-                ? "border-success-700 bg-success-700 text-white"
-                : "border-primary-100 bg-white text-ink-500 hover:border-primary-200",
-            )}
-          >
-            Different delivery
-          </button>
-        </div>
-
-        <div className="space-y-2">
-          <div className="rounded-[0.9rem] border border-ink-200 bg-ink-50 px-3 py-2.5">
-            <p className="text-[0.68rem] font-black uppercase tracking-[0.1em] text-ink-500">Pickup address</p>
-            <p className="mt-1 text-sm font-semibold text-ink-600">{pickupAddress || "No pickup address selected yet"}</p>
-          </div>
-
-          <div className="rounded-[0.9rem] border border-ink-200 bg-ink-50 px-3 py-2.5">
-            <p className="text-[0.68rem] font-black uppercase tracking-[0.1em] text-ink-500">Delivery address</p>
-            <p className="mt-1 text-sm font-semibold text-ink-600">
-              {dropoffAddress || "No delivery address selected yet"}
-              {dropoffAddress && pickupAddress && dropoffAddress === pickupAddress ? " (same as pickup)" : ""}
-            </p>
-          </div>
-        </div>
-
-        {addressMenuOpen ? (
-          <div className="mt-3 space-y-2 rounded-[0.85rem] border border-ink-200 bg-ink-50 p-2.5">
-            {selectableAddresses.length > 0 ? (
-              selectableAddresses.map((address) => (
-                <button
-                  key={address}
-                  type="button"
-                  onClick={() => {
-                    setPickupAddress(address);
-                    setPickupLat(null);
-                    setPickupLng(null);
-                    setPickupAddressValid(true);
-                    if (useSameDropoff) {
-                      setDropoffAddress(address);
-                      setDropoffLat(null);
-                      setDropoffLng(null);
-                      setDropoffAddressValid(true);
-                    }
-                    setAddressMenuOpen(false);
-                  }}
-                  className="w-full rounded-[0.7rem] border border-primary-100 bg-white px-3 py-2 text-left text-[0.78rem] font-semibold text-ink-600 transition hover:border-primary-200"
-                >
-                  {address}
-                </button>
-              ))
-            ) : (
-              <p className="rounded-[0.7rem] bg-white px-3 py-2 text-[0.78rem] font-semibold text-ink-500">
-                No saved addresses yet. Add one in the Location page.
-              </p>
-            )}
-
+      <CheckoutCard step={2} title="Pickup address">
+        {pickupAddress && !showManualAddressFields ? (
+          <div className="flex items-start gap-3 rounded-2xl border border-ink-200 bg-ink-50 p-3">
+            <span className="mt-0.5 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary-600 shadow-sm">
+              <FlaticonIcon name="marker" />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-ink-900">{pickupAddress}</p>
+              <p className="text-xs text-ink-500">{useSameDropoff ? "We’ll pick up and return here" : "Pickup only"}</p>
+            </div>
             <button
               type="button"
-              onClick={() => setShowManualAddressFields((current) => !current)}
-              className="w-full rounded-[0.7rem] border border-primary-200 bg-primary-50 px-3 py-2 text-[0.76rem] font-black text-primary-400"
+              onClick={() => setAddressMenuOpen((current) => !current)}
+              className="tw-focus shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-primary-700 shadow-sm"
             >
-              {showManualAddressFields ? "Hide manual address fields" : "Use different pickup/drop-off address"}
+              {addressMenuOpen ? "Close" : "Change"}
             </button>
           </div>
         ) : null}
 
-        {showManualAddressFields ? (
-          <div className="mt-3 grid gap-3">
+        {addressMenuOpen ? (
+          <div className="mt-2 space-y-1.5">
+            {selectableAddresses.map((address) => (
+              <button
+                key={address}
+                type="button"
+                onClick={() => {
+                  setPickupAddress(address);
+                  setPickupLat(null);
+                  setPickupLng(null);
+                  setPickupAddressValid(true);
+                  if (useSameDropoff) {
+                    setDropoffAddress(address);
+                    setDropoffLat(null);
+                    setDropoffLng(null);
+                    setDropoffAddressValid(true);
+                  }
+                  setAddressMenuOpen(false);
+                  setShowManualAddressFields(false);
+                }}
+                className={cn(
+                  "tw-focus flex w-full items-center gap-2 rounded-xl border px-3 py-2.5 text-left text-sm transition",
+                  address === pickupAddress ? "border-primary-400 bg-primary-50 font-semibold text-primary-800" : "border-ink-200 bg-white text-ink-700 hover:border-primary-200",
+                )}
+              >
+                <FlaticonIcon name="marker" className="text-ink-400" />
+                <span className="truncate">{address}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              onClick={() => {
+                setShowManualAddressFields(true);
+                setAddressMenuOpen(false);
+              }}
+              className="tw-focus flex w-full items-center gap-2 rounded-xl border border-dashed border-primary-300 px-3 py-2.5 text-sm font-semibold text-primary-700"
+            >
+              <FlaticonIcon name="plus" className="text-xs" /> Use a new address
+            </button>
+          </div>
+        ) : null}
+
+        {showManualAddressFields || !pickupAddress ? (
+          <div className="space-y-1.5">
             <AddressAutocomplete
-              label="Pickup Address"
+              label="Where should the rider pick up?"
               name="pickupAddress"
               placeholder="House no., street, barangay"
               value={pickupAddress}
@@ -998,201 +851,165 @@ export function CheckoutForm({
                 setPickupLat(coordinates?.lat ?? null);
                 setPickupLng(coordinates?.lng ?? null);
                 setPickupAddressValid(!!coordinates && typeof coordinates.lat === "number" && typeof coordinates.lng === "number");
+                if (coordinates) setShowManualAddressFields(false);
               }}
             />
-            {!pickupAddressValid && (
-              <span className="text-xs text-red-500">Select a pickup suggestion so we can calculate an accurate route.</span>
-            )}
-
-            {!useSameDropoff ? (
-              <>
-                <AddressAutocomplete
-                  label="Drop-off Address"
-                  name="dropoffAddress"
-                  placeholder="Delivery return address"
-                  value={dropoffAddress}
-                  onValueChange={(val) => {
-                    setDropoffAddress(val);
-                    setDropoffLat(null);
-                    setDropoffLng(null);
-                    setDropoffAddressValid(false);
-                  }}
-                  onCoordinateSelect={(coordinates) => {
-                    setDropoffLat(coordinates?.lat ?? null);
-                    setDropoffLng(coordinates?.lng ?? null);
-                    setDropoffAddressValid(!!coordinates && typeof coordinates.lat === "number" && typeof coordinates.lng === "number");
-                  }}
-                />
-                {!dropoffAddressValid && (
-                  <span className="text-xs text-red-500">Select a drop-off suggestion so we can calculate an accurate route.</span>
-                )}
-              </>
-            ) : (
-              <p className="text-xs font-semibold text-ink-500">Drop-off will use your pickup address for this booking.</p>
-            )}
+            <p className={cn("text-xs", pickupAddress && !pickupAddressValid ? "text-danger-700" : "text-ink-500")}>
+              {pickupAddress && !pickupAddressValid
+                ? "Pick one of the suggestions so we can work out the delivery fee."
+                : "Start typing, then pick your address from the list."}
+            </p>
           </div>
         ) : null}
 
-        <label className="mt-3 block text-xs font-semibold text-text-secondary">
-          Contact number
+        <label className="mt-3 flex items-center gap-2 text-sm font-medium text-ink-700">
+          <input
+            type="checkbox"
+            checked={!useSameDropoff}
+            onChange={(event) => {
+              if (event.target.checked) {
+                setUseSameDropoff(false);
+                if (dropoffAddress.trim().length === 0 || dropoffAddress === pickupAddress) {
+                  setDropoffAddress("");
+                  setDropoffLat(null);
+                  setDropoffLng(null);
+                  setDropoffAddressValid(false);
+                }
+              } else {
+                setUseSameDropoff(true);
+                setDropoffAddress(pickupAddress);
+                setDropoffLat(pickupLat);
+                setDropoffLng(pickupLng);
+                setDropoffAddressValid(pickupAddressValid);
+              }
+            }}
+            className="h-4 w-4 accent-primary-500"
+          />
+          Return my laundry to a different address
+        </label>
+
+        {!useSameDropoff ? (
+          <div className="mt-2 space-y-1.5">
+            <AddressAutocomplete
+              label="Return address"
+              name="dropoffAddress"
+              placeholder="Where should we deliver it back?"
+              value={dropoffAddress}
+              onValueChange={(val) => {
+                setDropoffAddress(val);
+                setDropoffLat(null);
+                setDropoffLng(null);
+                setDropoffAddressValid(false);
+              }}
+              onCoordinateSelect={(coordinates) => {
+                setDropoffLat(coordinates?.lat ?? null);
+                setDropoffLng(coordinates?.lng ?? null);
+                setDropoffAddressValid(!!coordinates && typeof coordinates.lat === "number" && typeof coordinates.lng === "number");
+              }}
+            />
+            {dropoffAddress && !dropoffAddressValid ? (
+              <p className="text-xs text-danger-700">Pick one of the suggestions for the return address.</p>
+            ) : null}
+          </div>
+        ) : null}
+
+        <label className="mt-3 block">
+          <span className="text-xs font-semibold text-ink-700">Mobile number for the rider</span>
           <Input
             value={contactPhone}
             onChange={(event) => setContactPhone(sanitizePhoneInput(event.target.value))}
-            placeholder="09XXXXXXXXX"
+            placeholder="09XX XXX XXXX"
             inputMode="tel"
-            className="mt-2 h-11 rounded-[0.9rem] border-ink-200 bg-ink-50"
+            autoComplete="tel"
+            aria-invalid={Boolean(contactPhone && !normalizedContactPhone)}
+            className="mt-1.5"
           />
           {contactPhone && !normalizedContactPhone ? (
-            <span className="mt-1 block text-[0.74rem] text-[#d34f4f]">Enter a valid PH mobile number.</span>
+            <span className="mt-1 block text-xs text-danger-700">Enter a valid PH mobile number, like 0917 123 4567.</span>
           ) : null}
         </label>
 
-        <div className="mt-3 rounded-[1rem] border border-ink-200 bg-[linear-gradient(180deg,#f8fcff_0%,#eef7ff_100%)] p-3.5">
-          <p className="text-sm font-black text-ink-600">Delivery Fee</p>
-          <p className="mt-1 text-xs text-ink-500">Based on distance and estimated travel time.</p>
-          <div className="mt-3 grid gap-2 text-[0.84rem] sm:grid-cols-3">
-            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-ink-600">
-              Distance: {distanceKm !== null ? `${distanceKm.toFixed(1)} km` : "Pending"}
-            </span>
-            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-ink-600">
-              Est. travel: {etaMin !== null && etaMax !== null ? `${etaMin}-${etaMax} min` : "Pending"}
-            </span>
-            <span className="rounded-[0.8rem] bg-white px-3 py-2 font-semibold text-ink-600">Fee: {formatCurrency(deliveryFee)}</span>
+        <div className="mt-3 rounded-2xl border border-ink-200 bg-white p-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <FlaticonIcon name="motorcycle" className="text-primary-600" />
+              <div>
+                <p className="text-sm font-semibold text-ink-900">Pickup & delivery fee</p>
+                <p className="text-xs text-ink-500">
+                  {isQuoteLoading
+                    ? "Calculating…"
+                    : distanceKm !== null
+                      ? `${distanceKm.toFixed(1)} km round trip${etaMin !== null && etaMax !== null ? ` · rider ${etaMin}–${etaMax} min` : ""}`
+                      : "Shown once your address is set"}
+                </p>
+              </div>
+            </div>
+            <span className="text-sm font-bold text-ink-900">{canRequestQuote ? formatCurrency(deliveryFee) : "—"}</span>
           </div>
-          {isQuoteLoading ? <p className="mt-2 text-xs text-ink-400">Updating delivery fee estimate...</p> : null}
-          {hasQuoteError ? <p className="mt-2 text-xs text-red-500">{quoteErrorMessage ?? "Unable to calculate delivery fee. Please refine your addresses."}</p> : null}
           {hasQuoteError ? (
-            <button
-              type="button"
-              onClick={() => setQuoteRetryToken((current) => current + 1)}
-              className="mt-2 rounded-full border border-primary-200 bg-white px-3 py-1 text-[0.74rem] font-black text-primary-400"
-            >
-              Retry estimate
-            </button>
+            <div className="mt-2 flex items-center justify-between gap-2 rounded-xl bg-danger-50 px-3 py-2">
+              <p className="text-xs text-danger-700">{quoteErrorMessage ?? "We couldn't work out the fee. Check your address."}</p>
+              <button
+                type="button"
+                onClick={() => setQuoteRetryToken((current) => current + 1)}
+                className="tw-focus shrink-0 rounded-full bg-white px-3 py-1 text-xs font-bold text-danger-700"
+              >
+                Retry
+              </button>
+            </div>
           ) : null}
-          {!canRequestQuote && (
-            <p className="mt-2 text-xs text-red-500">Select pickup and drop-off suggestions to calculate delivery fee.</p>
-          )}
+          {pickupLat !== null && pickupLng !== null && shopLat !== null && shopLng !== null ? (
+            <div className="mt-3">
+              <CheckoutMapPreviewSection
+                shopName={selectedShop.shop_name}
+                roadDistanceKm={shopToPickupDistanceKm ?? customerShopDistanceKm}
+                pickupLat={pickupLat}
+                pickupLng={pickupLng}
+                shopLat={shopLat}
+                shopLng={shopLng}
+                routePath={shopToPickupPath}
+              />
+            </div>
+          ) : null}
         </div>
-      </section>
+      </CheckoutCard>
 
-      <section className="rounded-[1.2rem] border border-primary-100 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Instructions</p>
-          </div>
-        </div>
-
-        <div className="grid gap-3">
-          <div className="block text-xs font-semibold text-text-secondary">
-            <textarea
-              name="deliveryInstructions"
-              rows={1}
-              value={deliveryInstructions || riderNotes}
-              onChange={(event) => {
-                const value = event.target.value;
-                event.currentTarget.style.height = "auto";
-                event.currentTarget.style.height = `${event.currentTarget.scrollHeight}px`;
-                setDeliveryInstructions(value);
-                setRiderNotes(value);
-              }}
-              placeholder="Gate code, landmark, parking, call preference"
-              className="mt-2 w-full resize-none overflow-hidden rounded-[1rem] border border-primary-100 bg-ink-50 px-3 py-2 text-sm font-medium text-primary-800 outline-none"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="rounded-[1.2rem] border border-ink-300 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[0.98rem] font-black text-ink-600">Price breakdown</h2>
-          <span className="text-[0.78rem] font-bold text-ink-400">#{selectedShop.id.slice(0, 6).toUpperCase()}</span>
-        </div>
-        <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-primary-50 px-2.5 py-1 text-[0.68rem] font-black uppercase tracking-[0.08em] text-primary-400">
-          <FlaticonIcon name="badge-check" className="text-[0.72rem]" />
-          Price lock at confirmation
-        </p>
-        <p className="mt-1 text-[0.78rem] font-semibold text-ink-500">
-          {bucketEstimates.length > 0
-            ? `${totalLoads} x ${bucketEstimates[0]?.service.name}${bucketEstimates.length > 1 ? ` +${bucketEstimates.length - 1} more` : ""}`
-            : "No selected services"}
-        </p>
-
-        <div className="mt-3 space-y-1.5 border-t border-ink-200 pt-2.5 text-[0.84rem]">
-          <SummaryRow label="Subtotal" value={formatCurrency(subtotal)} />
-          {optionsTotal > 0 ? <SummaryRow label="Service Fee" value={formatCurrency(optionsTotal)} /> : null}
-          <SummaryRow label="Delivery Fee" value={formatCurrency(deliveryFee)} />
-          <SummaryRow label="Tip" value={formatCurrency(tipAmount)} />
-          {promoDiscount > 0 ? <SummaryRow label="Discount" value={`-${formatCurrency(promoDiscount)}`} /> : null}
-          <div className="h-px bg-ink-200" />
-          <SummaryRow label="Total" value={formatCurrency(total)} strong />
-        </div>
-      </section>
-
-      <section className="rounded-[1.2rem] border border-ink-200 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <div className="mb-3">
-          <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Voucher</p>
-          <h2 className="mt-1 text-lg font-black text-primary-900">Apply voucher</h2>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Input
-            value={promoCode}
-            onChange={(event) => {
-              setPromoCode(event.target.value.toUpperCase());
-              if (!event.target.value.trim()) {
-                setPromoDiscount(0);
-                setResolvedPromoCode(null);
-                setAppliedPromoCode(null);
-                setVoucherStatus("idle");
-                setVoucherMessage(null);
-              }
-            }}
-            placeholder="WELCOME100"
-            className="h-11 rounded-[0.9rem] border-primary-100 bg-ink-50"
-          />
-          <Button
-            type="button"
-            onClick={() => {
-              void handleApplyVoucher();
-            }}
-            disabled={isApplyingVoucher || promoCode.trim().length === 0}
-            className="h-11 rounded-[0.9rem] bg-primary-400 px-4 text-sm font-bold text-white hover:bg-primary-400"
-          >
-            {isApplyingVoucher ? "Applying..." : "Apply"}
-          </Button>
-        </div>
-
-        {voucherMessage ? (
-          <p
-            className={cn(
-              "mt-2 text-xs font-semibold",
-              voucherStatus === "applied" && "text-primary-400",
-              voucherStatus === "invalid" && "text-warning-700",
-              voucherStatus === "error" && "text-[#d34f4f]",
-            )}
-          >
-            {voucherMessage}
-          </p>
-        ) : null}
-
-        {promoDiscount > 0 && resolvedPromoCode ? (
-          <button
-            type="button"
-            onClick={() => {
-              setPromoCode("");
-              setPromoDiscount(0);
-              setResolvedPromoCode(null);
-              setAppliedPromoCode(null);
-              setVoucherStatus("idle");
-              setVoucherMessage(null);
-            }}
-            className="mt-2 text-xs font-black text-primary-400 underline"
-          >
-            Remove applied voucher
-          </button>
-        ) : null}
-      </section>
+      <CheckoutCard step={3} title="When?">
+        {(["pickup", "delivery"] as const).map((mode) => {
+          const isOpen = scheduleMode === mode;
+          const value = mode === "pickup" ? pickupDate : deliveryDate;
+          return (
+            <div key={mode} className="border-b border-ink-100 py-2 last:border-b-0">
+              <button
+                type="button"
+                onClick={() => setScheduleMode((current) => (current === mode ? null : mode))}
+                aria-expanded={isOpen}
+                className="tw-focus flex w-full items-center gap-3 rounded-xl py-1 text-left"
+              >
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
+                  <FlaticonIcon name={mode === "pickup" ? "box-alt" : "home"} />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-xs text-ink-500">{mode === "pickup" ? "Pickup" : "Delivery back to you"}</span>
+                  <span className="block text-sm font-semibold text-ink-900">{formatScheduleDateTime(value)}</span>
+                </span>
+                <span className="text-xs font-bold text-primary-700">{isOpen ? "Done" : "Change"}</span>
+              </button>
+              {isOpen ? (
+                <div className="mt-2 space-y-3 pb-1">
+                  <ScheduleDayStrip value={scheduleDateValue} minimumDateTime={scheduleMinimumDateTime} onChange={handleScheduleDateChange} />
+                  <ScheduleTimePanel
+                    dateValue={scheduleDateValue}
+                    value={scheduleTimeValue}
+                    minimumDateTime={scheduleMinimumDateTime}
+                    onChange={handleScheduleTimeChange}
+                  />
+                </div>
+              ) : null}
+            </div>
+          );
+        })}
+      </CheckoutCard>
 
       <CheckoutPaymentSection
         paymentMethod={paymentMethod}
@@ -1209,110 +1026,153 @@ export function CheckoutForm({
         }))}
       />
 
-      <section className="rounded-[1.2rem] border border-ink-200 bg-white p-4 shadow-[0_8px_18px_rgba(92,128,160,0.12)]">
-        <div className="mb-2 flex items-center justify-between gap-3">
-          <div>
-            <p className="text-[0.72rem] font-black uppercase tracking-[0.16em] text-ink-400">Tip</p>
-            <h2 className="mt-1 text-lg font-black text-primary-900">Tip your rider</h2>
-          </div>
-        </div>
+      <CheckoutCard title="Notes for the rider (optional)">
+        <textarea
+          name="deliveryInstructions"
+          rows={2}
+          value={deliveryInstructions || riderNotes}
+          onChange={(event) => {
+            const value = event.target.value;
+            setDeliveryInstructions(value);
+            setRiderNotes(value);
+          }}
+          placeholder="Gate code, landmark, best time to call…"
+          className="w-full resize-none rounded-2xl border border-ink-200 bg-white px-3 py-2.5 text-sm text-ink-900 outline-none placeholder:text-ink-400 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/15"
+        />
+      </CheckoutCard>
 
-        <div id="tip-options-panel" className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            {[0, 5, 20, 40, 80].map((option) => (
+      <CheckoutCard title="Voucher & tip">
+        <div className="flex items-center gap-2">
+          <Input
+            value={promoCode}
+            onChange={(event) => {
+              setPromoCode(event.target.value.toUpperCase());
+              if (!event.target.value.trim()) {
+                setPromoDiscount(0);
+                setResolvedPromoCode(null);
+                setAppliedPromoCode(null);
+                setVoucherStatus("idle");
+                setVoucherMessage(null);
+              }
+            }}
+            placeholder="Voucher code"
+            aria-label="Voucher code"
+          />
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              void handleApplyVoucher();
+            }}
+            loading={isApplyingVoucher}
+            disabled={isApplyingVoucher || promoCode.trim().length === 0}
+          >
+            Apply
+          </Button>
+        </div>
+        {voucherMessage ? (
+          <p
+            className={cn(
+              "mt-2 text-xs font-semibold",
+              voucherStatus === "applied" && "text-success-700",
+              voucherStatus === "invalid" && "text-warning-700",
+              voucherStatus === "error" && "text-danger-700",
+            )}
+          >
+            {voucherMessage}
+            {promoDiscount > 0 && resolvedPromoCode ? (
               <button
-                key={option}
                 type="button"
                 onClick={() => {
-                  setTipAmount(option);
-                  setCustomTip("");
+                  setPromoCode("");
+                  setPromoDiscount(0);
+                  setResolvedPromoCode(null);
+                  setAppliedPromoCode(null);
+                  setVoucherStatus("idle");
+                  setVoucherMessage(null);
                 }}
-                className={cn(
-                  "rounded-full border px-3 py-1.5 text-[0.76rem] font-black transition",
-                  tipAmount === option && customTip === ""
-                    ? "border-primary-400 bg-primary-400 text-white"
-                    : "border-ink-200 bg-ink-50 text-ink-500",
-                )}
+                className="ml-2 underline"
               >
-                {option === 0 ? "No Tip" : formatCurrency(option)}
+                Remove
               </button>
-            ))}
-          </div>
+            ) : null}
+          </p>
+        ) : null}
 
-          <label className="block text-xs font-semibold text-text-secondary">
-            Custom tip
-            <Input
-              value={customTip}
-              onChange={(event) => {
-                const nextValue = event.target.value.replace(/[^0-9.]/g, "");
-                setCustomTip(nextValue);
-                setTipAmount(Number(nextValue || 0));
+        <p className="mb-2 mt-4 text-xs font-semibold text-ink-700">Tip your rider (100% goes to them)</p>
+        <div className="flex flex-wrap gap-2">
+          {[0, 20, 40, 80].map((option) => (
+            <button
+              key={option}
+              type="button"
+              onClick={() => {
+                setTipAmount(option);
+                setCustomTip("");
               }}
-              placeholder="0.00"
-              inputMode="decimal"
-              className="mt-2 h-11 rounded-[0.9rem] border-ink-200 bg-ink-50"
-            />
-          </label>
+              aria-pressed={tipAmount === option && customTip === ""}
+              className={cn(
+                "tw-focus h-10 rounded-full border px-4 text-sm font-semibold transition",
+                tipAmount === option && customTip === ""
+                  ? "border-primary-500 bg-primary-500 text-white"
+                  : "border-ink-200 bg-white text-ink-700 hover:border-primary-200",
+              )}
+            >
+              {option === 0 ? "No tip" : `₱${option}`}
+            </button>
+          ))}
+          <Input
+            value={customTip}
+            onChange={(event) => {
+              const nextValue = event.target.value.replace(/[^0-9.]/g, "");
+              setCustomTip(nextValue);
+              setTipAmount(Number(nextValue || 0));
+            }}
+            placeholder="Other"
+            inputMode="decimal"
+            aria-label="Custom tip amount"
+            className="h-10 w-24 rounded-full"
+          />
         </div>
-      </section>
+      </CheckoutCard>
+
+      <CheckoutCard title="Price breakdown">
+        <div className="space-y-1.5 text-sm">
+          <SummaryRow label="Laundry (estimate)" value={formatCurrency(subtotal)} />
+          <SummaryRow label="Pickup & delivery" value={hasRouteQuote ? formatCurrency(deliveryFee) : `from ${formatCurrency(deliveryFee)}`} />
+          {tipAmount > 0 ? <SummaryRow label="Rider tip" value={formatCurrency(tipAmount)} /> : null}
+          {promoDiscount > 0 ? <SummaryRow label="Voucher" value={`-${formatCurrency(promoDiscount)}`} /> : null}
+          <div className="h-px bg-ink-200" />
+          <SummaryRow label="Estimated total" value={formatCurrency(total)} strong />
+        </div>
+        <p className="mt-2 text-xs text-ink-500">
+          Pay {formatPaymentMethodLabel(paymentMethod)}. If the weighed laundry differs from the estimate, you approve the new price in the app first.
+        </p>
+      </CheckoutCard>
 
       {isSummaryOpen ? (
-        <div
-          className="fixed inset-0 z-40 bg-ink-800/35 px-4"
-          onClick={() => setIsSummaryOpen(false)}
-          role="presentation"
-        >
+        <div className="fixed inset-0 z-40 bg-ink-900/40" onClick={() => setIsSummaryOpen(false)} role="presentation">
           <div
-            className="absolute inset-x-0 bottom-0 rounded-t-[1.4rem] border border-ink-300 bg-white p-4 shadow-[0_-10px_28px_rgba(33,126,191,0.22)]"
+            className="absolute inset-x-0 bottom-0 mx-auto max-w-md rounded-t-[1.5rem] bg-white p-5 shadow-lift"
             onClick={(event) => event.stopPropagation()}
             role="dialog"
             aria-modal="true"
-            aria-label="Order summary details"
+            aria-label="Order summary"
           >
-            <div className="mb-3 flex items-center justify-between gap-3 border-b border-ink-200 pb-2.5">
-              <h3 className="text-[1rem] font-black text-ink-600">Order summary</h3>
-              <button
-                type="button"
-                onClick={() => setIsSummaryOpen(false)}
-                className="rounded-full bg-primary-50 px-3 py-1 text-[0.72rem] font-black text-primary-400"
-              >
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h3 className="font-display text-lg font-bold text-ink-900">Order summary</h3>
+              <button type="button" onClick={() => setIsSummaryOpen(false)} className="tw-focus rounded-full bg-ink-100 px-3 py-1 text-xs font-bold text-ink-700">
                 Close
               </button>
             </div>
-
-            <div className="space-y-2 text-[0.88rem]">
-              {bucketEstimates.length > 0 ? (
-                <div className="mb-2 space-y-1.5 rounded-[0.9rem] border border-ink-200 bg-ink-50 p-2.5">
-                  {bucketEstimates.map((entry) => (
-                    <div key={entry.serviceId} className="flex items-start justify-between gap-2 text-[0.82rem]">
-                      <span className="font-semibold text-ink-500">
-                        {entry.loads}x {entry.service.name}
-                      </span>
-                      <span className="font-bold text-primary-400">{formatCurrency(entry.estimate.subtotal)}</span>
-                    </div>
-                  ))}
-                </div>
-              ) : null}
-
-              <SummaryRow label="Subtotal" value={formatCurrency(subtotal)} />
-              <SummaryRow label="Delivery Fee" value={formatCurrency(deliveryFee)} />
-              {optionsTotal > 0 ? <SummaryRow label="Service Fee" value={formatCurrency(optionsTotal)} /> : null}
-              <SummaryRow label="Tip" value={formatCurrency(tipAmount)} />
-              <SummaryRow label="Fees and tax" value="Included" />
-              {promoDiscount > 0 ? <SummaryRow label="Discount" value={`-${formatCurrency(promoDiscount)}`} /> : null}
-              {distanceKm !== null ? <SummaryRow label="Distance" value={`${distanceKm.toFixed(1)} km`} /> : null}
-              {etaMin !== null && etaMax !== null ? <SummaryRow label="ETA" value={`${etaMin}-${etaMax} mins`} /> : null}
-              <SummaryRow label="Payment" value={formatPaymentMethodLabel(paymentMethod)} />
-              {promoCode.trim()
-                ? (
-                  <SummaryRow
-                    label="Promo code"
-                    value={resolvedPromoCode ? `${resolvedPromoCode} applied` : `${promoCode.trim().toUpperCase()} not eligible`}
-                  />
-                )
-                : null}
+            <div className="space-y-1.5 text-sm">
+              {bucketEstimates.map((entry) => (
+                <SummaryRow key={entry.serviceId} label={`${entry.loads}× ${entry.service.name}`} value={formatCurrency(entry.estimate.subtotal)} />
+              ))}
+              <SummaryRow label="Pickup & delivery" value={hasRouteQuote ? formatCurrency(deliveryFee) : `from ${formatCurrency(deliveryFee)}`} />
+              {tipAmount > 0 ? <SummaryRow label="Rider tip" value={formatCurrency(tipAmount)} /> : null}
+              {promoDiscount > 0 ? <SummaryRow label="Voucher" value={`-${formatCurrency(promoDiscount)}`} /> : null}
               <div className="h-px bg-ink-200" />
-              <SummaryRow label="Total payable" value={formatCurrency(total)} strong />
+              <SummaryRow label="Estimated total" value={formatCurrency(total)} strong />
             </div>
           </div>
         </div>
@@ -1357,8 +1217,80 @@ export function CheckoutForm({
         isSubmitting={isSubmitting}
         total={total}
         onSeeSummary={() => setIsSummaryOpen(true)}
+        blocker={isCheckoutReady ? null : checkoutBlocker}
       />
     </form>
+  );
+}
+
+function CheckoutCard({
+  step,
+  title,
+  action,
+  children,
+}: {
+  step?: number;
+  title: string;
+  action?: React.ReactNode;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="rounded-[var(--radius-card)] border border-ink-200 bg-white p-4 shadow-soft">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 font-display text-base font-bold text-ink-900">
+          {step ? (
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-primary-500 text-xs font-bold text-white">{step}</span>
+          ) : null}
+          {title}
+        </h2>
+        {action}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+function ScheduleDayStrip({
+  value,
+  minimumDateTime,
+  onChange,
+}: {
+  value: string;
+  minimumDateTime: string;
+  onChange: (value: string) => void;
+}) {
+  const minDate = startOfDay(new Date(minimumDateTime));
+  const today = startOfDay(new Date());
+  const days = Array.from({ length: 14 }, (_, index) => addDays(minDate, index));
+
+  return (
+    <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="listbox" aria-label="Choose a day">
+      {days.map((date) => {
+        const key = toInputDate(date);
+        const selected = key === value;
+        const diff = Math.round((date.getTime() - today.getTime()) / 86_400_000);
+        const top = diff === 0 ? "Today" : diff === 1 ? "Tmrw" : date.toLocaleDateString("en-PH", { weekday: "short" });
+        return (
+          <button
+            key={key}
+            type="button"
+            role="option"
+            aria-selected={selected}
+            onClick={() => onChange(key)}
+            className={cn(
+              "tw-focus flex w-14 shrink-0 flex-col items-center rounded-2xl border py-2 transition",
+              selected ? "border-primary-500 bg-primary-500 text-white" : "border-ink-200 bg-white text-ink-700 hover:border-primary-200",
+            )}
+          >
+            <span className={cn("text-[11px] font-semibold", selected ? "text-white/85" : "text-ink-500")}>{top}</span>
+            <span className="text-lg font-bold leading-tight">{date.getDate()}</span>
+            <span className={cn("text-[10px]", selected ? "text-white/80" : "text-ink-400")}>
+              {date.toLocaleDateString("en-PH", { month: "short" })}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }
 
@@ -1367,40 +1299,26 @@ function CheckoutSubmitButton({
   isSubmitting,
   total,
   onSeeSummary,
+  blocker,
 }: {
   disabled: boolean;
   isSubmitting: boolean;
   total: number;
   onSeeSummary: () => void;
+  blocker: string | null;
 }) {
   return (
-    <div className="fixed left-0 right-0 bottom-0 z-30 pointer-events-none">
-      <div className="pointer-events-auto w-full bg-gradient-to-b from-primary-50 to-primary-100 shadow-[0_-8px_32px_0_rgba(33,126,191,0.18),0_-1.5px_0_0_#c7d9e8] pt-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col items-stretch">
-        <div className="flex items-center justify-between mb-3 px-4">
-          <div className="flex flex-col leading-tight">
-            <span className="text-[1.08rem] text-primary-600">
-              <span className="font-bold">Total</span>
-              <span className="font-medium ml-1 text-ink-500">(incl. fees and tax)</span>
-            </span>
-            <button
-              type="button"
-              onClick={onSeeSummary}
-              className="mt-0.5 w-fit text-[0.78rem] font-semibold text-primary-400 hover:underline"
-            >
-              See summary
-            </button>
-          </div>
-          <span className="text-[1.08rem] font-bold text-primary-400">{formatCurrency(total)}</span>
+    <div className="fixed inset-x-0 bottom-0 z-30">
+      <div className="mx-auto max-w-md border-t border-ink-200 bg-white/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-bar backdrop-blur">
+        <div className="mb-2 flex items-center justify-between">
+          <button type="button" onClick={onSeeSummary} className="tw-focus rounded text-left">
+            <span className="block text-xs text-ink-500">Estimated total</span>
+            <span className="block text-xs font-semibold text-primary-700 underline-offset-2 hover:underline">See breakdown</span>
+          </button>
+          <span className="font-display text-xl font-bold text-ink-900">{formatCurrency(total)}</span>
         </div>
-        <Button
-          type="submit"
-          className={cn(
-            "mx-4 flex h-12 items-center justify-center rounded-full bg-primary-400 px-8 text-center text-[1.2rem] font-bold leading-none text-white shadow-[0_12px_26px_rgba(33,126,191,0.35)] transition hover:bg-primary-400",
-            disabled && "opacity-70",
-          )}
-          disabled={disabled || isSubmitting}
-        >
-          {isSubmitting ? "Booking..." : "Confirm Booking"}
+        <Button type="submit" size="lg" block loading={isSubmitting} disabled={disabled || isSubmitting}>
+          {isSubmitting ? "Placing order…" : disabled && blocker ? blocker : "Place order"}
         </Button>
       </div>
     </div>
@@ -1466,105 +1384,6 @@ function formatPaymentMethodHint(method: "cod" | "gcash" | "card", normalizedCon
 }
 
 const TIME_SLOTS = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
-const HIGH_DEMAND_SLOTS = new Set(["11:00", "12:00", "17:00", "18:00"]);
-const LIMITED_SLOTS = new Set(["08:00", "16:00"]);
-
-function ScheduleCalendarPanel({
-  value,
-  minimumDateTime,
-  onChange,
-}: {
-  value: string;
-  minimumDateTime: string;
-  onChange: (value: string) => void;
-}) {
-  const parsedSelectedDate = parseInputDate(value) ?? startOfDay(new Date());
-  const [displayMonth, setDisplayMonth] = useState(
-    () => startOfDay(new Date(parsedSelectedDate.getFullYear(), parsedSelectedDate.getMonth(), 1)),
-  );
-  const minDate = startOfDay(new Date(minimumDateTime));
-
-  const monthLabel = displayMonth.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const monthStart = startOfDay(new Date(displayMonth.getFullYear(), displayMonth.getMonth(), 1));
-  const mondayIndex = (monthStart.getDay() + 6) % 7;
-  const gridStart = addDays(monthStart, -mondayIndex);
-  const dayCells = Array.from({ length: 42 }, (_, index) => {
-    const date = addDays(gridStart, index);
-    const key = toInputDate(date);
-    const isCurrentMonth = date.getMonth() === displayMonth.getMonth();
-    const isSelected = key === value;
-    const isDisabled = date.getTime() < minDate.getTime();
-
-    return {
-      key,
-      date,
-      label: date.getDate(),
-      isCurrentMonth,
-      isSelected,
-      isDisabled,
-    };
-  });
-
-  return (
-    <div>
-      <div className="flex items-center justify-between gap-3 pb-2">
-        <button
-          type="button"
-          onClick={() => setDisplayMonth((current) => startOfDay(new Date(current.getFullYear(), current.getMonth() - 1, 1)))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary-400 hover:bg-primary-50"
-          aria-label="Previous month"
-        >
-          <FlaticonIcon name="angle-small-left" className="text-lg" />
-        </button>
-        <p className="text-base font-black text-primary-900">{monthLabel}</p>
-        <button
-          type="button"
-          onClick={() => setDisplayMonth((current) => startOfDay(new Date(current.getFullYear(), current.getMonth() + 1, 1)))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-primary-400 hover:bg-primary-50"
-          aria-label="Next month"
-        >
-          <FlaticonIcon name="angle-small-right" className="text-lg" />
-        </button>
-      </div>
-
-      <div className="grid grid-cols-7 gap-1 pb-2 text-center text-[0.78rem] font-bold text-ink-500">
-        {["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"].map((label) => (
-          <span key={label}>{label}</span>
-        ))}
-      </div>
-
-      <div className="space-y-1">
-        {Array.from({ length: 6 }, (_, week) => {
-          const weekCells = dayCells.slice(week * 7, week * 7 + 7);
-          return (
-            <div key={`week-${week}`} className="grid grid-cols-7 gap-1 rounded-full bg-primary-50 px-1 py-1">
-              {weekCells.map((cell) => (
-                <button
-                  key={cell.key}
-                  type="button"
-                  onClick={() => {
-                    if (cell.isDisabled) return;
-                    onChange(cell.key);
-                  }}
-                  disabled={cell.isDisabled}
-                  className={cn(
-                    "mx-auto inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-bold transition",
-                    cell.isSelected && "bg-primary-400 text-white",
-                    !cell.isSelected && cell.isCurrentMonth && "text-ink-600 hover:bg-white",
-                    !cell.isSelected && !cell.isCurrentMonth && "text-ink-400",
-                    cell.isDisabled && "cursor-not-allowed text-ink-300 hover:bg-transparent",
-                  )}
-                >
-                  {cell.label}
-                </button>
-              ))}
-            </div>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
 
 function ScheduleTimePanel({
   dateValue,
@@ -1578,11 +1397,10 @@ function ScheduleTimePanel({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="mt-3 grid grid-cols-3 gap-2">
+    <div className="grid grid-cols-3 gap-2">
       {TIME_SLOTS.map((slot) => {
         const isActive = slot === value;
         const isDisabled = isSlotUnavailable(dateValue, slot, minimumDateTime);
-        const demandLabel = getDemandLabel(slot);
 
         return (
           <button
@@ -1594,15 +1412,13 @@ function ScheduleTimePanel({
             }}
             disabled={isDisabled}
             className={cn(
-              "rounded-[0.85rem] border px-3 py-2 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-400",
-              isDisabled && "cursor-not-allowed border-ink-200 bg-ink-50 text-ink-400",
-              !isDisabled && isActive && "border-primary-400 bg-primary-400 text-white",
-              !isDisabled && !isActive && "border-ink-300 bg-white text-ink-600 hover:border-primary-200",
+              "tw-focus rounded-xl border px-2 py-2.5 text-center transition",
+              isDisabled && "cursor-not-allowed border-ink-100 bg-ink-50 text-ink-300 line-through",
+              !isDisabled && isActive && "border-primary-500 bg-primary-500 text-white",
+              !isDisabled && !isActive && "border-ink-200 bg-white text-ink-700 hover:border-primary-200",
             )}
           >
-            <p className="text-[0.76rem] font-black">{formatSlotTime(slot)}</p>
-            {!isDisabled && demandLabel ? <p className="text-[0.64rem] font-semibold opacity-90">{demandLabel}</p> : null}
-            {isDisabled ? <p className="text-[0.64rem] font-semibold">Unavailable</p> : null}
+            <p className="text-sm font-semibold">{formatSlotTime(slot)}</p>
           </button>
         );
       })}
@@ -1656,17 +1472,6 @@ function toInputDate(date: Date) {
   return `${year}-${month}-${day}`;
 }
 
-function parseInputDate(value: string) {
-  if (!value) return null;
-
-  const parsed = new Date(`${value}T00:00`);
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-
-  return startOfDay(parsed);
-}
-
 function formatScheduleDateTime(value: string) {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) {
@@ -1694,18 +1499,6 @@ function isSlotUnavailable(dateValue: string, slot: string, minimumDateTime: str
   }
 
   return selectedTime < minTime;
-}
-
-function getDemandLabel(slot: string) {
-  if (HIGH_DEMAND_SLOTS.has(slot)) {
-    return "High demand";
-  }
-
-  if (LIMITED_SLOTS.has(slot)) {
-    return "Limited";
-  }
-
-  return null;
 }
 
 function extractDatePart(value: string) {
